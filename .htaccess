@@ -1,3 +1,31 @@
+AddType image/x-icon .ico
+ExpiresActive On
+ExpiresByType text/css        "access plus 1 month"
+ExpiresByType text/javascript "access plus 1 month"
+ExpiresByType image/x-icon    "access plus 1 month"
+ExpiresByType image/jpeg      "access plus 1 week"
+ExpiresByType image/gif       "access plus 1 week"
+ExpiresByType image/png       "access plus 1 week"
+
+<Files "sitemap.*">
+   ForceType text/xml
+</Files>
+
+<Files "rss*">
+   ForceType text/xml
+</Files>
+
+AddOutputFilter DEFLATE js css
+AddOutputFilterByType DEFLATE text/html text/plain test/css text/xml application/xml
+
+<FilesMatch "\.(css|js|gif|jpe?g|png|pdf|webp)$">
+   Header add "Cache-Control" "public, max-age=604800"
+</FilesMatch>
+
+<FilesMatch "\.(js|css|xml|html)$">
+   Header append Vary Accept-Encoding
+</FilesMatch>
+
 RewriteEngine on
 RewriteCond %{THE_REQUEST} /([^.]+)\.html [NC]
 RewriteRule ^ /%1 [NC,L,R]
