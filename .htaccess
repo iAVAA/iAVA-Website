@@ -27,6 +27,10 @@ AddOutputFilterByType DEFLATE text/html text/plain test/css text/xml application
 </FilesMatch>
 
 RewriteEngine on
+
+RewriteCond %{HTTPS_HOST} ^www\.(.*)$ [NC]
+RewriteRule ^(.*)$ https:// [R=301,L]
+
 RewriteCond %{THE_REQUEST} /([^.]+)\.html [NC]
 RewriteRule ^ /%1 [NC,L,R]
 
