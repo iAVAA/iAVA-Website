@@ -40,7 +40,7 @@ export const SNIPPETS: Snippet[] = [
   },
   {
     lang: "Dart",
-    code: "class Track {\n  final String title;\n  const Track(this.title);\n}\n\nvoid main() => print(Track('Non ho amici').title);",
+    code: "class Track {\n  final String title;\n  const Track(this.title);\n}\n\nvoid main() => print(Track('Midnight drive').title);",
   },
   {
     lang: "SQL",

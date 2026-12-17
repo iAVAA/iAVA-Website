@@ -1,18 +1,15 @@
 ---
-import { Image } from "astro:assets";
 import ProjectRow from "@/components/work/ProjectRow.astro";
-import { getLocale, getTranslations, localizedPath } from "@/i18n/utils";
+import { getLocale, getTranslations } from "@/i18n/utils";
 import BaseLayout from "@/layouts/BaseLayout.astro";
-import { getProjects, projectSlug } from "@/lib/content";
+import { getProjects } from "@/lib/content";
 import { localeStaticPaths } from "@/lib/paths";
 
 export const getStaticPaths = localeStaticPaths;
 const locale = getLocale(Astro.params.locale);
 const t = getTranslations(locale);
 const projects = await getProjects(locale);
-const software = projects.filter((p) => !p.data.kinds.some((k) => k === "music" || k === "nft"));
-const art = projects.filter((p) => p.data.kinds.some((k) => k === "music" || k === "nft"));
-const kinds = [...new Set(software.flatMap((p) => p.data.kinds))];
+const kinds = [...new Set(projects.flatMap((p) => p.data.kinds))];
 ---
 <BaseLayout locale={locale} title={t("nav.work")} description={t("work.intro")}>
   <section class="wrap pt-[calc(var(--header-h)+4rem)]">
@@ -32,38 +29,10 @@ const kinds = [...new Set(software.flatMap((p) => p.data.kinds))];
       }
     </div>
     <ul class="work-list mt-10 border-b border-line">
-      {software.map((p) => <ProjectRow project={p} locale={locale} />)}
+      {projects.map((p) => <ProjectRow project={p} locale={locale} />)}
     </ul>
   </section>
 
-  <section class="wrap mt-28" aria-labelledby="art-title">
-    <h2 id="art-title" class="section-title">{locale === "it" ? "Musica e arte" : "Music and art"}</h2>
-    <ul class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-      {
-        art.map((p) => (
-          <li>
-            <a href={localizedPath(locale, `/work/${projectSlug(p)}`)} class="art-card group block">
-              {p.data.cover && (
-                <div class="overflow-hidden rounded-2xl">
-                  <Image
-                    src={p.data.cover}
-                    alt={p.data.coverAlt ?? ""}
-                    widths={[400, 800]}
-                    sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 90vw"
-                    class="aspect-square w-full object-cover transition-transform duration-700 ease-[var(--ease-out-expo)] group-hover:scale-105"
-                  />
-                </div>
-              )}
-              <p class="mt-4 text-xl font-semibold [font-stretch:115%]" transition:name={`title-${projectSlug(p)}`}>
-                {p.data.title}
-              </p>
-              <p class="mt-1 text-dust">{p.data.summary}</p>
-            </a>
-          </li>
-        ))
-      }
-    </ul>
-  </section>
 </BaseLayout>
 
 <style>

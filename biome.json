@@ -8,7 +8,8 @@
       "!node_modules",
       "!.idea",
       "!playwright-report",
-      "!test-results"
+      "!test-results",
+      "!**/*.md"
     ]
   },
   "formatter": {
@@ -40,7 +41,9 @@
   },
   "overrides": [
     {
-      "includes": ["**/*.astro"],
+      "includes": [
+        "**/*.astro"
+      ],
       "linter": {
         "rules": {
           "correctness": {
@@ -55,7 +58,9 @@
       }
     },
     {
-      "includes": ["src/components/three/**"],
+      "includes": [
+        "src/components/three/**"
+      ],
       "linter": {
         "rules": {
           "a11y": {
@@ -66,7 +71,9 @@
       }
     },
     {
-      "includes": ["src/components/games/StackGame.tsx"],
+      "includes": [
+        "src/components/games/StackGame.tsx"
+      ],
       "linter": {
         "rules": {
           "suspicious": {
