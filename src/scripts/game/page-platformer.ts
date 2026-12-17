@@ -143,10 +143,13 @@ export function start(labels: Labels, levels: string[], carry: Carry | null = nu
   hud.className = "pp-hud";
   if (carry) hud.classList.add("pp-resumed");
   hud.innerHTML = `<span class="pp-level"></span><span class="pp-lives"></span><span class="pp-count" role="status"></span><span class="pp-time"></span><span class="pp-hint"></span><button type="button" class="pp-quit">Esc</button>`;
-  (hud.querySelector(".pp-level") as HTMLElement).textContent = fill(labels.level, {
+  const levelEl = hud.querySelector(".pp-level") as HTMLElement;
+  levelEl.innerHTML = `<span class="pp-long"></span><span class="pp-short" aria-hidden="true"></span>`;
+  (levelEl.firstElementChild as HTMLElement).textContent = fill(labels.level, {
     n: level + 1,
     total,
   });
+  (levelEl.lastElementChild as HTMLElement).textContent = `${level + 1}/${total}`;
   const livesEl = hud.querySelector(".pp-lives") as HTMLElement;
   const countEl = hud.querySelector(".pp-count") as HTMLElement;
   const timeEl = hud.querySelector(".pp-time") as HTMLElement;
