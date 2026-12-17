@@ -25,6 +25,13 @@ export default defineConfig({
     mdx(),
     sitemap({
       i18n: { defaultLocale: "en", locales: { en: "en", it: "it", es: "es" } },
+      // Leave out the language redirect at the root and the 404 page.
+      filter: (page) => {
+        const path = new URL(page).pathname.slice(base.replace(/\/$/, "").length);
+        return path !== "/" && path !== "" && !path.startsWith("/404");
+      },
+      changefreq: "monthly",
+      lastmod: new Date(),
     }),
   ],
   vite: {
