@@ -18,7 +18,7 @@ const items = [
     since: j.data.start,
   })),
   ...studies.map((s) => ({
-    what: s.data.degree[locale].replace(/^(M\.Sc\. in|Laurea magistrale in) /, "M.Sc. "),
+    what: t("now.student"),
     where: s.data.institution,
     since: s.data.start,
   })),
