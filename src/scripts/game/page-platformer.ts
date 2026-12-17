@@ -8,7 +8,8 @@ import {
   type Player,
   step,
   type World,
-} from "@/lib/games/platformer";
+} from "@/lib/game/platformer";
+import { COLORS, PX, SPRITE } from "./sprite";
 
 /**
  * A tiny platformer played on top of the real home page. Letters of the name, headings,
@@ -41,38 +42,6 @@ const PLATFORM_SELECTORS = [
   "footer li a",
 ];
 
-const SPRITE = {
-  stand: [
-    "..HHHHHHH..",
-    ".HHHHHHHHH.",
-    ".HHHHHHHHH.",
-    ".HSSSSSSSH.",
-    "..SSSESSE..",
-    "..SSSSSSS..",
-    "...SSSSS...",
-    "..KWWTWWK..",
-    ".KKKWTWKKK.",
-    ".KKKKTKKKK.",
-    ".KKKKTKKKK.",
-    ".SKKKKKKKS.",
-    "..KKKKKKK..",
-    "..KKK.KKK..",
-    "..KKK.KKK..",
-    "..KK...KK..",
-    ".KKK...KKK.",
-  ],
-  walk: ["...KKKKK...", "...KK.KK...", "..KK...KK..", ".KKK....KK.", ".........KK"],
-  jump: ["..KKKKKKK..", ".KKK...KKK.", ".KK.....KK.", "...........", "..........."],
-};
-const COLORS: Record<string, string> = {
-  H: "#1f1714",
-  S: "#c69276",
-  E: "#1f1714",
-  W: "#f1ece6",
-  T: "#c8cdd3",
-  K: "#141010",
-};
-const PX = 3;
 const BEST_KEY = "iava:best:platformer-ms";
 
 interface Particle {

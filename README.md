@@ -36,6 +36,35 @@ a `/healthz` endpoint and long-lived caching for fingerprinted assets).
 Node.js 22.23 or newer and pnpm 12 (`npm i -g pnpm@12`), then `pnpm install` and `pnpm dev`.
 Browser tests: `pnpm exec playwright install chromium` once, then `pnpm test:e2e`.
 
+## Project layout
+
+```
+src/
+├── pages/            routes: [locale]/{index,work,resume,playground,contact}, 404, root redirect
+├── layouts/          BaseLayout (head, view transitions, header, footer)
+├── components/
+│   ├── layout/       Header, Footer
+│   ├── ui/           Icon, Timeline (small reusable pieces)
+│   ├── home/         Hero, NowStrip
+│   └── work/         ProjectRow
+├── scripts/          browser-only modules, loaded on demand
+│   ├── game/         "Play the page" platformer (renderer, sprite)
+│   └── portrait/     particle portrait (three.js + shaders)
+├── lib/              pure TypeScript, no DOM, covered by unit tests
+│   ├── game/         platformer physics, best-score storage
+│   ├── particles/    particle field physics
+│   └── content.ts, paths.ts, profile.ts
+├── content/          projects (MDX, en/it), resume data (YAML)
+├── i18n/             UI strings and locale helpers
+├── assets/           photos and covers, optimised at build time
+└── styles/           global.css (Tailwind 4 theme tokens)
+tests/
+├── unit/             Vitest, mirrors src/lib
+└── e2e/              Playwright smoke tests
+docker/, Dockerfile, compose.yaml   containers for dev and production
+.github/workflows/    build in Docker, deploy to GitHub Pages
+```
+
 ## Editing content
 
 Everything you read on the site lives in `src/content/`:

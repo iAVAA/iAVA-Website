@@ -8,7 +8,7 @@ import {
   step,
   TUNING,
   type World,
-} from "../../src/lib/games/platformer";
+} from "@/lib/game/platformer";
 
 const idle: Input = { left: false, right: false, down: false, jumpPressed: false, jumpHeld: false };
 const world: World = { width: 1000, floor: 1000, platforms: [{ id: 1, x: 100, y: 500, w: 300 }] };
