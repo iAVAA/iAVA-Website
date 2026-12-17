@@ -1,0 +1,46 @@
+---
+import { getCollection } from "astro:content";
+import type { Locale } from "@/i18n/ui";
+import { formatMonth, getTranslations } from "@/i18n/utils";
+import { byRecency } from "@/lib/content";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = getTranslations(locale);
+const jobs = (await getCollection("experience")).filter((e) => e.data.end === null);
+const studies = (await getCollection("education")).filter((e) => e.data.end === null);
+const items = [
+  ...jobs.sort(byRecency).map((j) => ({
+    what: j.data.role[locale],
+    where: typeof j.data.company === "string" ? j.data.company : j.data.company[locale],
+    since: j.data.start,
+  })),
+  ...studies.map((s) => ({
+    what: t("now.student"),
+    where: s.data.institution,
+    since: s.data.start,
+  })),
+];
+const sinceLabel = t("now.since");
+---
+<section class="wrap py-20 md:py-28" aria-labelledby="now-title">
+  <h2 id="now-title" class="flex items-center gap-3 text-sm font-medium text-dust">
+    <span class="live-dot" aria-hidden="true"></span>
+    {t("now.title")}
+  </h2>
+  <ul class="mt-8 grid gap-px overflow-hidden rounded-2xl bg-line md:grid-cols-3">
+    {
+      items.map((it) => (
+        <li class="bg-backdrop p-6 md:p-8" data-platform>
+          <p class="text-xl leading-tight font-semibold [font-stretch:112%]">{it.what}</p>
+          <p class="mt-2 text-dust">{it.where}</p>
+          <p class="condensed mt-6 text-sm text-dust">
+            {sinceLabel} {formatMonth(it.since, locale, "")}
+          </p>
+        </li>
+      ))
+    }
+  </ul>
+</section>

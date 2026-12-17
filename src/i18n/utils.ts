@@ -1,0 +1,45 @@
+import { defaultLocale, type Locale, localeNames, locales, type UIKey, ui } from "./ui";
+
+export function isLocale(value: string | undefined): value is Locale {
+  return locales.includes(value as Locale);
+}
+
+export function getLocale(currentLocale: string | undefined): Locale {
+  return isLocale(currentLocale) ? currentLocale : defaultLocale;
+}
+
+export function getTranslations(locale: Locale) {
+  return (key: UIKey) => ui[locale][key];
+}
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+
+/** Absolute path that respects the deploy base, always with a trailing slash. */
+export function withBase(path: string): string {
+  const clean = path.startsWith("/") ? path : `/${path}`;
+  const joined = `${base}${clean}`;
+  return /\.[a-z0-9]+$/i.test(joined) || joined.endsWith("/") ? joined : `${joined}/`;
+}
+
+/** Localized page path, e.g. localizedPath("it", "/work") -> "/it/work/". */
+export function localizedPath(locale: Locale, path = "/"): string {
+  const clean = path === "/" ? "" : path.replace(/^\/?/, "/");
+  return withBase(`/${locale}${clean}`);
+}
+
+/** Same page in the other language. Pathname must include the base. */
+export function switchLocalePath(pathname: string, to: Locale): string {
+  const rest = pathname.slice(base.length);
+  const swapped = rest.replace(new RegExp(`^/(${locales.join("|")})(?=/|$)`), `/${to}`);
+  return `${base}${swapped === rest ? `/${to}/` : swapped}`;
+}
+
+export function formatMonth(value: string | null, locale: Locale, presentLabel: string): string {
+  if (!value) return presentLabel;
+  const [y, m] = value.split("-").map(Number);
+  if (!m) return String(y);
+  return new Intl.DateTimeFormat(localeNames[locale].intl, {
+    month: "short",
+    year: "numeric",
+  }).format(new Date(Date.UTC(y ?? 2000, m - 1, 1)));
+}

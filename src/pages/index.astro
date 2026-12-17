@@ -1,0 +1,41 @@
+---
+import { withBase } from "@/i18n/utils";
+
+const en = withBase("/en/");
+const it = withBase("/it/");
+const es = withBase("/es/");
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>iava</title>
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href={en} />
+    <meta http-equiv="refresh" content={`0; url=${en}`} />
+    <script is:inline define:vars={{ en, it, es }}>
+      const paths = { en, it, es };
+      let want = "en";
+      try {
+        const saved = localStorage.getItem("iava:lang");
+        if (saved in paths) want = saved;
+        else
+          for (const l of navigator.languages || [navigator.language]) {
+            const code = String(l).toLowerCase().split(/[-_]/)[0];
+            if (code in paths) {
+              want = code;
+              break;
+            }
+          }
+      } catch {}
+      location.replace(paths[want]);
+    </script>
+    <style>
+      body { background: #2b2422; color: #f1ece6; font-family: system-ui, sans-serif; }
+    </style>
+  </head>
+  <body>
+    <p><a href={en}>English</a> | <a href={it}>Italiano</a> | <a href={es}>Español</a></p>
+  </body>
+</html>

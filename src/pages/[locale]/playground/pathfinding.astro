@@ -1,0 +1,483 @@
+---
+import PlaygroundStage from "@/components/playground/PlaygroundStage.astro";
+import Icon from "@/components/ui/Icon.astro";
+import { pgStrings } from "@/i18n/playground/pathfinding";
+import { getLocale, getTranslations, localizedPath } from "@/i18n/utils";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { localeStaticPaths } from "@/lib/paths";
+
+export const getStaticPaths = localeStaticPaths;
+const locale = getLocale(Astro.params.locale);
+const s = pgStrings(locale);
+
+const labels = {
+  locale,
+  algorithms: s.algorithms,
+  run: s.run,
+  stop: s.stop,
+  cost: s.cost,
+  expanded: s.expanded,
+  frontier: s.frontier,
+  time: s.time,
+  ms: s.ms,
+  noPath: s.noPath,
+  searching: s.searching,
+  ready: s.ready,
+  done: s.done,
+  doneNone: s.doneNone,
+  raced: s.raced,
+  inadmissible: s.inadmissible,
+  noWebgl: s.noWebgl,
+  best: s.best,
+  none: s.none,
+  hintOrbit: s.hintOrbit,
+  hintEdit: s.hintEdit,
+};
+const algorithms = ["astar", "dijkstra", "bfs", "greedy", "bidirectional"] as const;
+const heuristics = ["manhattan", "euclidean", "octile"] as const;
+const tools = [
+  ["voxel", s.toolVoxel],
+  ["column", s.toolColumn],
+  ["start", s.toolStart],
+  ["goal", s.toolGoal],
+] as const;
+---
+<BaseLayout
+  locale={locale}
+  title={s.title}
+  description={s.intro}
+  parents={[{ name: getTranslations(locale)("playground.title"), path: localizedPath(locale, "/playground") }]}
+>
+  <PlaygroundStage locale={locale} title={s.title} intro={s.intro} techniques={[...s.techniques]}>
+    <Fragment slot="controls">
+      <div class="pf-bar">
+        <label class="pf-field">
+          <span>{s.algorithm}</span>
+          <select data-pf-algorithm class="pf-select">
+            {algorithms.map((a) => <option value={a}>{s.algorithms[a]}</option>)}
+          </select>
+        </label>
+        <label class="pf-field">
+          <span>{s.heuristic}</span>
+          <select data-pf-heuristic class="pf-select">
+            {heuristics.map((h) => <option value={h}>{s.heuristics[h]}</option>)}
+          </select>
+        </label>
+        <div class="pf-field" role="group" aria-labelledby="pf-conn-label">
+          <span id="pf-conn-label">{s.neighbours}</span>
+          <div class="pf-seg">
+            <button type="button" data-pf-conn="6" aria-pressed="true">{s.conn6}</button>
+            <button type="button" data-pf-conn="26" aria-pressed="false">{s.conn26}</button>
+          </div>
+        </div>
+        <label class="pf-field">
+          <span>{s.speed}</span>
+          <input data-pf-speed type="range" min="1" max="5" step="1" value="4" class="pf-range" />
+        </label>
+      </div>
+      <div class="pf-actions">
+        <button type="button" class="btn btn-key" data-pf-run>
+          <Icon name="play" />
+          <span data-label>{s.run}</span>
+        </button>
+        <button type="button" class="btn btn-ghost" data-pf-race>
+          <Icon name="flag" />
+          {s.race}
+        </button>
+        <button type="button" class="btn btn-ghost" data-pf-maze>
+          <Icon name="shuffle" />
+          {s.maze}
+        </button>
+        <button type="button" class="btn btn-ghost" data-pf-clear>
+          <Icon name="eraser" />
+          {s.clear}
+        </button>
+      </div>
+    </Fragment>
+
+    <div data-pathfinding data-labels={JSON.stringify(labels)} class="absolute inset-0">
+      <div data-pf-canvas data-alt={s.canvas} class="absolute inset-0"></div>
+
+      <div class="pf-top">
+        <button type="button" class="pf-chip" data-pf-edit aria-pressed="false">
+          <Icon name="pencil" />
+          {s.edit}
+        </button>
+        <div data-pf-editpanel class="pf-editpanel" hidden>
+          <div class="pf-seg" role="group" aria-label={s.tools}>
+            {
+              tools.map(([id, label]) => (
+                <button type="button" data-pf-tool={id} aria-pressed={id === "voxel" ? "true" : "false"}>
+                  {label}
+                </button>
+              ))
+            }
+          </div>
+          <label class="pf-layer">
+            <span>{s.layer} <output data-pf-layer-out>0</output></span>
+            <input data-pf-layer type="range" min="0" max="9" step="1" value="0" class="pf-range" />
+          </label>
+        </div>
+      </div>
+
+      <div class="pf-bottom">
+        <dl class="pf-stats">
+          <div><dt>{s.cost}</dt><dd data-pf-stat="cost">–</dd></div>
+          <div><dt>{s.expanded}</dt><dd data-pf-stat="expanded">–</dd></div>
+          <div><dt>{s.frontier}</dt><dd data-pf-stat="frontier">–</dd></div>
+          <div><dt>{s.time}</dt><dd data-pf-stat="time">–</dd></div>
+        </dl>
+        <div class="pf-msgs">
+          <p data-pf-status class="pf-status" aria-live="polite"></p>
+          <p data-pf-note class="pf-note" hidden></p>
+          <p data-pf-hint class="pf-hint">{s.hintOrbit}</p>
+        </div>
+      </div>
+    </div>
+
+    <div slot="after" class="pf-after">
+      <section class="pf-results" aria-labelledby="pf-results-title">
+        <h2 id="pf-results-title" class="pf-h2">{s.resultsTitle}</h2>
+        <p data-pf-empty class="text-dust">{s.resultsEmpty}</p>
+        <div class="pf-table-wrap" data-pf-table hidden>
+          <table class="pf-table">
+            <thead>
+              <tr>
+                <th scope="col">{s.colAlgorithm}</th>
+                <th scope="col">{s.colCost}</th>
+                <th scope="col">{s.colExpanded}</th>
+                <th scope="col">{s.colFrontier}</th>
+                <th scope="col">{s.colTime}</th>
+              </tr>
+            </thead>
+            <tbody data-pf-rows></tbody>
+          </table>
+        </div>
+      </section>
+      <section class="pf-why" aria-labelledby="pf-why-title">
+        <h2 id="pf-why-title" class="pf-h2">{s.whyTitle}</h2>
+        {s.why.map((p) => <p>{p}</p>)}
+      </section>
+    </div>
+  </PlaygroundStage>
+</BaseLayout>
+
+<script>
+  import { mount } from "@/scripts/playground/pathfinding/mount";
+
+  let unmount: (() => void) | null = null;
+  document.addEventListener("astro:page-load", () => {
+    unmount?.();
+    unmount = null;
+    const root = document.querySelector<HTMLElement>("[data-pathfinding]");
+    if (root) unmount = mount(root);
+  });
+  document.addEventListener("astro:before-swap", () => {
+    unmount?.();
+    unmount = null;
+  });
+</script>
+
+<style>
+  .pf-bar,
+  .pf-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 0.75rem 1.25rem;
+    width: 100%;
+  }
+  .pf-actions {
+    gap: 0.6rem;
+    margin-top: 0.5rem;
+  }
+  .pf-field {
+    display: grid;
+    gap: 0.35rem;
+    font-size: 0.875rem;
+    color: var(--color-dust);
+  }
+  .pf-select {
+    min-height: 2.5rem;
+    padding: 0 2.2rem 0 0.9rem;
+    border-radius: 999px;
+    border: 1px solid var(--color-line);
+    background-color: var(--color-backdrop);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%23b9ada6' stroke-width='1.6'%3E%3Cpath d='m2 4 4 4 4-4'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.85rem center;
+    appearance: none;
+    color: var(--color-key);
+    font-size: 0.95rem;
+  }
+  .pf-select:disabled {
+    opacity: 0.45;
+  }
+  .pf-seg {
+    display: inline-flex;
+    border: 1px solid var(--color-line);
+    border-radius: 999px;
+    padding: 0.2rem;
+    gap: 0.15rem;
+    background: rgb(43 36 34 / 0.6);
+  }
+  .pf-seg button {
+    min-height: 2.1rem;
+    padding: 0 0.85rem;
+    border-radius: 999px;
+    color: var(--color-dust);
+    font-size: 0.9rem;
+    white-space: nowrap;
+    transition:
+      background-color 0.3s var(--ease-out-expo),
+      color 0.3s var(--ease-out-expo);
+  }
+  .pf-seg button:hover {
+    color: var(--color-key);
+  }
+  .pf-seg button[aria-pressed="true"] {
+    background: var(--color-silver);
+    color: var(--color-backdrop-deep);
+  }
+  .pf-range {
+    width: 8rem;
+    min-height: 2.5rem;
+    accent-color: var(--color-silver);
+  }
+
+  /* Stage overlays */
+  .pf-top,
+  .pf-bottom {
+    position: absolute;
+    inset-inline: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    padding: 0.9rem;
+    pointer-events: none;
+  }
+  .pf-top {
+    top: 0;
+    align-items: start;
+  }
+  .pf-bottom {
+    bottom: 0;
+    align-items: end;
+    justify-content: space-between;
+  }
+  .pf-top > *,
+  .pf-bottom > * {
+    pointer-events: auto;
+  }
+  .pf-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.6rem;
+    padding: 0 1rem;
+    border-radius: 999px;
+    border: 1px solid var(--color-line);
+    background: rgb(43 36 34 / 0.78);
+    backdrop-filter: blur(8px);
+    color: var(--color-key);
+    font-weight: 600;
+    font-stretch: 110%;
+  }
+  .pf-chip[aria-pressed="true"] {
+    background: var(--color-silver);
+    color: var(--color-backdrop-deep);
+  }
+  .pf-editpanel {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem 1rem;
+    padding: 0.3rem 0.9rem 0.3rem 0.3rem;
+    border-radius: 1.4rem;
+    border: 1px solid var(--color-line);
+    background: rgb(43 36 34 / 0.78);
+    backdrop-filter: blur(8px);
+  }
+  .pf-editpanel[hidden] {
+    display: none;
+  }
+  .pf-editpanel .pf-seg {
+    border: 0;
+    background: none;
+  }
+  .pf-layer {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 0.875rem;
+    color: var(--color-dust);
+  }
+  .pf-layer output {
+    display: inline-block;
+    min-width: 1.2em;
+    color: var(--color-key);
+    font-variant-numeric: tabular-nums;
+  }
+  .pf-stats {
+    display: grid;
+    grid-template-columns: repeat(4, auto);
+    gap: 0.2rem 1.2rem;
+    padding: 0.7rem 1rem;
+    border-radius: 1rem;
+    border: 1px solid var(--color-line);
+    background: rgb(43 36 34 / 0.78);
+    backdrop-filter: blur(8px);
+  }
+  .pf-stats dt {
+    font-size: 0.75rem;
+    color: var(--color-dust);
+  }
+  .pf-stats dd {
+    font-size: 1.05rem;
+    font-weight: 650;
+    font-stretch: 112%;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-key);
+  }
+  .pf-msgs {
+    max-width: 24rem;
+    text-align: right;
+    font-size: 0.875rem;
+    pointer-events: none !important;
+  }
+  .pf-status {
+    color: var(--color-key);
+    text-shadow: 0 1px 6px var(--color-backdrop-deep);
+  }
+  .pf-note {
+    margin-top: 0.25rem;
+    color: var(--color-silver);
+    text-shadow: 0 1px 6px var(--color-backdrop-deep);
+  }
+  .pf-hint {
+    margin-top: 0.25rem;
+    color: var(--color-dust);
+    text-shadow: 0 1px 6px var(--color-backdrop-deep);
+  }
+  :global(.pf-canvas) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: grab;
+  }
+  :global(.pf-canvas:focus-visible) {
+    outline: 2px solid var(--color-silver);
+    outline-offset: -4px;
+  }
+  @media (max-width: 640px) {
+    .pf-stats {
+      grid-template-columns: repeat(2, auto);
+    }
+    .pf-msgs {
+      max-width: none;
+      width: 100%;
+      text-align: left;
+    }
+    .pf-hint {
+      display: none;
+    }
+    .pf-range {
+      width: 6.5rem;
+    }
+  }
+
+  /* After the stage */
+  .pf-after {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 3rem;
+    margin-top: 3rem;
+  }
+  .pf-after > * {
+    min-width: 0;
+  }
+  @media (min-width: 1024px) {
+    .pf-after {
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+      gap: 4rem;
+    }
+  }
+  .pf-h2 {
+    margin-bottom: 1rem;
+    font-size: var(--text-xl, 1.5rem);
+    font-weight: 700;
+    font-stretch: 120%;
+    letter-spacing: -0.015em;
+  }
+  .pf-why p {
+    color: var(--color-dust);
+    line-height: 1.65;
+    max-width: 38rem;
+  }
+  .pf-why p + p {
+    margin-top: 1em;
+  }
+  .pf-table-wrap {
+    /* Contains the absolutely positioned sr-only labels, so they scroll with the table. */
+    position: relative;
+    overflow-x: auto;
+  }
+  .pf-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+  }
+  .pf-table th,
+  .pf-table :global(td),
+  .pf-table :global(th) {
+    padding: 0.65rem 0.75rem;
+    border-bottom: 1px solid var(--color-line);
+    text-align: right;
+    white-space: nowrap;
+  }
+  @media (max-width: 640px) {
+    .pf-table th,
+    .pf-table :global(td),
+    .pf-table :global(th) {
+      padding-inline: 0.45rem;
+      font-size: 0.875rem;
+    }
+  }
+  .pf-table thead th {
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--color-dust);
+  }
+  .pf-table th:first-child,
+  .pf-table :global(th:first-child) {
+    text-align: left;
+    padding-left: 0;
+  }
+  .pf-table :global(tbody th) {
+    font-weight: 600;
+    font-stretch: 110%;
+  }
+  .pf-table :global(td) {
+    color: var(--color-dust);
+  }
+  .pf-table :global(td.is-best) {
+    color: var(--color-silver);
+    font-weight: 700;
+  }
+  .pf-table :global(td.is-best)::before {
+    content: "";
+    display: inline-block;
+    width: 0.4rem;
+    height: 0.4rem;
+    margin-right: 0.45rem;
+    border-radius: 50%;
+    background: var(--color-silver);
+    vertical-align: 0.12em;
+  }
+  .pf-table :global(tbody th) {
+    color: var(--color-dust);
+  }
+  .pf-table :global(tbody tr.is-current th) {
+    color: var(--color-key);
+  }
+</style>

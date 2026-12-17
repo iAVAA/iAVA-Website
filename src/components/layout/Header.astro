@@ -1,0 +1,411 @@
+---
+import Icon from "@/components/ui/Icon.astro";
+import { type Locale, localeNames, locales } from "@/i18n/ui";
+import { getTranslations, localizedPath, switchLocalePath } from "@/i18n/utils";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = getTranslations(locale);
+const path = Astro.url.pathname;
+const items = [
+  { href: localizedPath(locale, "/work"), label: t("nav.work") },
+  { href: localizedPath(locale, "/resume"), label: t("nav.resume") },
+  { href: localizedPath(locale, "/playground"), label: t("nav.playground") },
+  { href: localizedPath(locale, "/contact"), label: t("nav.contact") },
+];
+/** Levels of the platformer, in nav order: home first, then every section. */
+const playLevels = [localizedPath(locale), ...items.map((i) => i.href)];
+---
+<header
+  class="site-header fixed inset-x-0 top-0 z-40 transition-[background-color,backdrop-filter] duration-500"
+>
+  <div class="wrap flex h-[var(--header-h)] items-center justify-between gap-6">
+    <a
+      href={localizedPath(locale)}
+      class="wordmark text-xl font-extrabold tracking-tight"
+      aria-label={`iava, ${t("nav.home")}`}>iava</a
+    >
+
+    <div class="flex items-center gap-2 md:gap-3">
+    <nav aria-label="Main" class="hidden md:block">
+      <ul class="flex items-center gap-1">
+        {
+          items.map((item) => (
+            <li>
+              <a
+                href={item.href}
+                class="nav-link relative rounded-full px-4 py-2 text-sm font-medium"
+                aria-current={path.startsWith(item.href) ? "page" : undefined}
+                data-nav={item.href}
+              >
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+        <li class="lang-sep ml-3 pl-3" aria-hidden="true"></li>
+        <li>
+          <div class="lang-group flex items-center text-xs font-semibold" role="group" aria-label={t("lang.label")}>
+            {
+              locales.map((l) =>
+                l === locale ? (
+                  <span class="lang-item is-current" aria-current="true">
+                    {localeNames[l].short}
+                  </span>
+                ) : (
+                  <a
+                    href={switchLocalePath(path, l)}
+                    hreflang={l}
+                    lang={l}
+                    class="lang-item"
+                    title={localeNames[l].name}
+                    data-lang-switch
+                  >
+                    {localeNames[l].short}
+                    <span class="sr-only">, {localeNames[l].name}</span>
+                  </a>
+                ),
+              )
+            }
+          </div>
+        </li>
+      </ul>
+    </nav>
+
+    <a
+      href={`${localizedPath(locale)}#play`}
+      class="play-btn"
+      data-play-page
+      data-levels={JSON.stringify(playLevels)}
+      data-labels={JSON.stringify({
+        commits: t("game.commits"),
+        hint: t("game.hint"),
+        hintTouch: t("game.hint.touch"),
+        winTitle: t("game.win.title"),
+        winBody: t("game.win.body"),
+        best: t("game.best"),
+        again: t("game.again"),
+        quit: t("game.quit"),
+        left: t("game.left"),
+        right: t("game.right"),
+        jump: t("game.jump"),
+        down: t("game.down"),
+        level: t("game.level"),
+        lives: t("game.lives"),
+        door: t("game.door"),
+        dead: t("game.dead"),
+        overTitle: t("game.over.title"),
+        overBody: t("game.over.body"),
+        retry: t("game.retry"),
+      })}
+    >
+      <Icon name="gamepad-2" />
+      <span>{t("game.play.short")}</span>
+      <span class="sr-only">, {t("game.play")}</span>
+    </a>
+
+    <button
+      type="button"
+      class="menu-btn flex h-11 items-center gap-2 rounded-full px-4 text-sm font-medium md:hidden"
+      aria-expanded="false"
+      aria-controls="mobile-menu"
+      data-open-label={t("nav.menu")}
+      data-close-label={t("nav.close")}
+    >
+      <span class="menu-icon" aria-hidden="true"><i></i><i></i></span>
+      <span class="menu-label">{t("nav.menu")}</span>
+    </button>
+    </div>
+  </div>
+
+  <div id="mobile-menu" class="mobile-menu md:hidden" hidden>
+    <nav aria-label="Mobile" class="wrap pt-4 pb-10">
+      <ul class="flex flex-col">
+        {
+          items.map((item, i) => (
+            <li style={`--i:${i}`}>
+              <a
+                href={item.href}
+                class="display block py-3 text-[clamp(1.75rem,10.5vw,3rem)]"
+                aria-current={path.startsWith(item.href) ? "page" : undefined}
+              >
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <div class="lang-group mt-10 flex w-fit flex-wrap items-center" role="group" aria-label={t("lang.label")}>
+        {
+          locales.map((l) =>
+            l === locale ? (
+              <span class="lang-item is-current text-base" aria-current="true">
+                {localeNames[l].name}
+              </span>
+            ) : (
+              <a href={switchLocalePath(path, l)} hreflang={l} lang={l} class="lang-item text-base" data-lang-switch>
+                {localeNames[l].name}
+              </a>
+            ),
+          )
+        }
+      </div>
+    </nav>
+  </div>
+</header>
+
+<style>
+  /* The one bright control in the header: it starts the platformer on the home page. */
+  .play-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    height: 2.75rem;
+    padding-inline: 1rem 1.15rem;
+    border-radius: 999px;
+    background: var(--color-key);
+    color: var(--color-backdrop-deep);
+    font-size: 0.875rem;
+    font-weight: 700;
+    font-stretch: 112%;
+    transition:
+      font-stretch 0.5s var(--ease-out-expo),
+      background-color 0.3s var(--ease-out-expo),
+      transform 0.3s var(--ease-out-expo);
+  }
+  .play-btn:hover,
+  .play-btn:focus-visible {
+    background: var(--color-silver);
+    font-stretch: 125%;
+  }
+  .play-btn:active {
+    transform: scale(0.96);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .play-btn :global(svg) {
+      animation: pad-wiggle 3.6s var(--ease-out-expo) 2s infinite;
+    }
+  }
+  @keyframes pad-wiggle {
+    0%,
+    80%,
+    100% {
+      rotate: 0deg;
+    }
+    85% {
+      rotate: -14deg;
+    }
+    90% {
+      rotate: 12deg;
+    }
+    95% {
+      rotate: -6deg;
+    }
+  }
+  :global(html.pp-playing) .play-btn {
+    visibility: hidden;
+  }
+  /* Languages sit in their own capsule, set off from the page links by a hairline. */
+  .lang-sep {
+    align-self: stretch;
+    width: 1px;
+    padding: 0;
+    margin-block: 0.6rem;
+    background: var(--color-line);
+  }
+  .lang-group {
+    gap: 0.125rem;
+    padding: 0.2rem;
+    border: 1px solid var(--color-line);
+    border-radius: 999px;
+    letter-spacing: 0.02em;
+  }
+  #mobile-menu .lang-group {
+    padding: 0.25rem;
+  }
+  #mobile-menu nav > ul {
+    padding-bottom: 2rem;
+    border-bottom: 1px solid var(--color-line);
+  }
+  .lang-item {
+    padding: 0.3rem 0.6rem;
+    border-radius: 999px;
+    color: var(--color-dust);
+    transition: color 0.3s var(--ease-out-expo), background-color 0.3s var(--ease-out-expo);
+  }
+  a.lang-item:hover,
+  a.lang-item:focus-visible {
+    color: var(--color-key);
+    background: rgb(241 236 230 / 0.08);
+  }
+  .lang-item.is-current {
+    color: var(--color-backdrop-deep);
+    background: var(--color-silver);
+  }
+  .wordmark {
+    font-stretch: 125%;
+    letter-spacing: -0.04em;
+    transition: font-stretch 0.6s var(--ease-out-expo);
+  }
+  .site-header[data-scrolled] {
+    background: rgb(43 36 34 / 0.72);
+    backdrop-filter: blur(14px) saturate(1.2);
+  }
+  .site-header[data-scrolled] .wordmark {
+    font-stretch: 80%;
+  }
+  .nav-link {
+    color: var(--color-dust);
+    transition: color 0.3s;
+  }
+  .nav-link:hover,
+  .nav-link[aria-current="page"] {
+    color: var(--color-key);
+  }
+  .nav-link::after {
+    content: "";
+    position: absolute;
+    left: 1rem;
+    right: 1rem;
+    bottom: 0.35rem;
+    height: 1px;
+    background: var(--color-silver);
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform 0.5s var(--ease-out-expo);
+  }
+  .nav-link:hover::after,
+  .nav-link[aria-current="page"]::after {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+  .menu-btn {
+    box-shadow: inset 0 0 0 1px var(--color-line);
+  }
+  .menu-icon {
+    display: grid;
+    gap: 5px;
+    width: 18px;
+  }
+  .menu-icon i {
+    display: block;
+    height: 1.5px;
+    background: currentColor;
+    transition: transform 0.45s var(--ease-out-expo);
+  }
+  .menu-btn[aria-expanded="true"] .menu-icon i:first-child {
+    transform: translateY(3.25px) rotate(45deg);
+  }
+  .menu-btn[aria-expanded="true"] .menu-icon i:last-child {
+    transform: translateY(-3.25px) rotate(-45deg);
+  }
+  .mobile-menu {
+    background: var(--color-backdrop-deep);
+    min-height: calc(100dvh - var(--header-h));
+  }
+  .mobile-menu li {
+    opacity: 0;
+    transform: translateY(1rem);
+    animation: menu-in 0.6s var(--ease-out-expo) forwards;
+    animation-delay: calc(var(--i) * 60ms);
+  }
+  @keyframes menu-in {
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+</style>
+
+<script>
+  function setupHeader() {
+    const header = document.querySelector<HTMLElement>(".site-header");
+    if (!header) return;
+    const onScroll = () => header.toggleAttribute("data-scrolled", window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+
+    const btn = header.querySelector<HTMLButtonElement>(".menu-btn");
+    const menu = header.querySelector<HTMLElement>("#mobile-menu");
+    const label = btn?.querySelector(".menu-label");
+    if (!btn || !menu || !label) return;
+    const set = (open: boolean) => {
+      btn.setAttribute("aria-expanded", String(open));
+      menu.hidden = !open;
+      label.textContent = (open ? btn.dataset.closeLabel : btn.dataset.openLabel) ?? "";
+      document.documentElement.style.overflow = open ? "hidden" : "";
+      header.toggleAttribute("data-scrolled", open || window.scrollY > 24);
+    };
+    btn.onclick = () => set(btn.getAttribute("aria-expanded") !== "true");
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !menu.hidden) {
+        set(false);
+        btn.focus();
+      }
+    });
+    document.addEventListener("astro:before-swap", () => {
+      document.documentElement.style.overflow = "";
+    }, { once: true });
+  }
+
+  const CARRY_KEY = "iava:pp:carry";
+
+  async function startGame(btn: HTMLElement, resume = false) {
+    const labels = JSON.parse(btn.dataset.labels ?? "{}");
+    const levels = JSON.parse(btn.dataset.levels ?? "[]") as string[];
+    if (matchMedia("(pointer: coarse)").matches) labels.hint = labels.hintTouch;
+    const [game, rules] = await Promise.all([
+      import("@/scripts/game/page-platformer"),
+      import("@/lib/game/levels"),
+    ]);
+    let carry = null;
+    if (resume) {
+      try {
+        carry = rules.parseCarry(sessionStorage.getItem(CARRY_KEY), Date.now());
+        sessionStorage.removeItem(CARRY_KEY);
+      } catch {
+        // Storage blocked: start a fresh run instead.
+      }
+      if (!carry || carry.level !== rules.levelIndex(location.pathname, levels)) return;
+    }
+    btn.blur();
+    game.start(labels, levels, carry);
+  }
+
+  /**
+   * The button starts the game on home and links to home#play elsewhere. A run that walked
+   * through an exit door carries on by itself on the next page.
+   */
+  function setupPlay() {
+    const btn = document.querySelector<HTMLAnchorElement>("[data-play-page]");
+    if (!btn) return;
+    let pending = false;
+    try {
+      pending = sessionStorage.getItem(CARRY_KEY) !== null;
+    } catch {
+      // No storage, no carried run.
+    }
+    if (pending) {
+      startGame(btn, true);
+      return;
+    }
+    if (!document.querySelector(".hero-name")) return;
+    btn.onclick = (e) => {
+      e.preventDefault();
+      startGame(btn);
+    };
+    if (location.hash === "#play") {
+      history.replaceState(history.state, "", location.pathname + location.search);
+      window.scrollTo({ top: 0, behavior: "instant" });
+      startGame(btn);
+    }
+  }
+
+  document.addEventListener("astro:page-load", () => {
+    setupHeader();
+    setupPlay();
+  });
+</script>

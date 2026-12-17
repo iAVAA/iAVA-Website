@@ -1,0 +1,466 @@
+---
+import PlaygroundStage from "@/components/playground/PlaygroundStage.astro";
+import Icon from "@/components/ui/Icon.astro";
+import { pgStrings } from "@/i18n/playground/neural-network";
+import { getLocale, getTranslations, localizedPath } from "@/i18n/utils";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { localeStaticPaths } from "@/lib/paths";
+
+export const getStaticPaths = localeStaticPaths;
+const locale = getLocale(Astro.params.locale);
+const s = pgStrings(locale);
+
+const datasets = ["circle", "xor", "gaussians", "spiral", "plane", "custom"] as const;
+const rates = ["0.001", "0.003", "0.01", "0.03", "0.1", "0.3", "1"];
+const regRates = ["0.0001", "0.001", "0.003", "0.01", "0.03", "0.1"];
+const activations = ["tanh", "relu", "sigmoid", "linear"] as const;
+const regs = ["none", "l1", "l2"] as const;
+---
+<BaseLayout
+  locale={locale}
+  title={s.title}
+  description={s.intro}
+  parents={[{ name: getTranslations(locale)("playground.title"), path: localizedPath(locale, "/playground") }]}
+>
+  <PlaygroundStage locale={locale} title={s.title} intro={s.intro} techniques={[...s.techniques]}>
+    <Fragment slot="controls">
+      <div class="nn-transport flex flex-wrap items-center gap-3">
+        <button type="button" class="btn btn-key nn-play" data-nn="play" aria-pressed="false">
+          <span class="nn-when-paused inline-flex items-center gap-2"><Icon name="play" />{s.play}</span>
+          <span class="nn-when-playing inline-flex items-center gap-2"><Icon name="pause" />{s.pause}</span>
+        </button>
+        <button type="button" class="btn btn-ghost" data-nn="step"><Icon name="step-forward" />{s.stepEpoch}</button>
+        <button type="button" class="btn btn-ghost" data-nn="trace"><Icon name="waypoints" />{s.stepThrough}</button>
+        <button type="button" class="btn btn-ghost" data-nn="reset"><Icon name="rotate-ccw" />{s.reset}</button>
+      </div>
+      <div class="nn-fields flex w-full flex-wrap items-end gap-x-5 gap-y-3">
+        <label class="nn-field">
+          <span>{s.dataset}</span>
+          <select data-nn="dataset">
+            {datasets.map((d) => <option value={d} selected={d === "circle"}>{s.datasets[d]}</option>)}
+          </select>
+        </label>
+        <label class="nn-field">
+          <span>{s.noise} <output data-nn="noise-out">0%</output></span>
+          <input type="range" min="0" max="50" step="5" value="0" data-nn="noise" />
+        </label>
+        <label class="nn-field">
+          <span>{s.trainRatio} <output data-nn="ratio-out">50%</output></span>
+          <input type="range" min="10" max="90" step="10" value="50" data-nn="ratio" />
+        </label>
+        <label class="nn-field">
+          <span>{s.learningRate}</span>
+          <select data-nn="lr">
+            {rates.map((r) => <option value={r} selected={r === "0.03"}>{r}</option>)}
+          </select>
+        </label>
+        <label class="nn-field">
+          <span>{s.momentum}</span>
+          <select data-nn="momentum">
+            <option value="0" selected>{s.momentumNone}</option>
+            <option value="0.5">0.5</option>
+            <option value="0.9">0.9</option>
+          </select>
+        </label>
+        <label class="nn-field">
+          <span>{s.activation}</span>
+          <select data-nn="activation">
+            {activations.map((a) => <option value={a} selected={a === "tanh"}>{s.activations[a]}</option>)}
+          </select>
+        </label>
+        <label class="nn-field">
+          <span>{s.regularization}</span>
+          <select data-nn="reg">
+            {regs.map((r) => <option value={r} selected={r === "none"}>{s.regularizations[r]}</option>)}
+          </select>
+        </label>
+        <label class="nn-field">
+          <span>{s.regularizationRate}</span>
+          <select data-nn="reg-rate" disabled>
+            {regRates.map((r) => <option value={r} selected={r === "0.001"}>{r}</option>)}
+          </select>
+        </label>
+      </div>
+    </Fragment>
+
+    <div data-neural-network data-labels={JSON.stringify(s)} class="nn-root">
+      <div class="nn-col nn-col-net">
+        <div class="nn-bar">
+          <span class="nn-bar-label">{s.hiddenLayers} <output data-nn="layers-out">2</output></span>
+          <span class="nn-pair">
+            <button type="button" class="nn-mini" data-nn="layer-remove" aria-label={s.removeLayer}><Icon name="minus" /></button>
+            <button type="button" class="nn-mini" data-nn="layer-add" aria-label={s.addLayer}><Icon name="plus" /></button>
+          </span>
+        </div>
+        <div class="nn-diagram-wrap" data-nn="diagram-wrap">
+          <canvas data-nn="diagram" tabindex="0" role="img" aria-label={s.diagramLabel}></canvas>
+          <div class="nn-row-buttons" data-nn="row-buttons"></div>
+        </div>
+        <p class="nn-readout" data-nn="readout" aria-live="polite">{s.hint}</p>
+      </div>
+
+      <div class="nn-col nn-col-map">
+        <div class="nn-bar">
+          <button type="button" class="nn-toggle" data-nn="draw" aria-pressed="false"><Icon name="pencil" />{s.draw}</button>
+          <span class="nn-seg" role="group" aria-label={s.drawClass}>
+            <button type="button" data-nn="class" data-class="1" aria-pressed="true"><span class="nn-dot nn-dot-one"></span>{s.classOne}</button>
+            <button type="button" data-nn="class" data-class="0" aria-pressed="false"><span class="nn-dot nn-dot-zero"></span>{s.classZero}</button>
+          </span>
+          <button type="button" class="nn-toggle" data-nn="clear" disabled><Icon name="eraser" />{s.clearPoints}</button>
+        </div>
+        <div class="nn-map-wrap" data-nn="map-wrap">
+          <canvas data-nn="map" role="img" aria-label={s.mapLabel}></canvas>
+          <p class="nn-map-hint" data-nn="map-hint">{s.mapHint}</p>
+        </div>
+        <dl class="nn-stats">
+          <div><dt>{s.epoch}</dt><dd data-nn="epoch">0</dd></div>
+          <div><dt><span class="nn-key nn-key-train"></span>{s.trainLoss}</dt><dd data-nn="train-loss">0.000</dd></div>
+          <div><dt><span class="nn-key nn-key-test"></span>{s.testLoss}</dt><dd data-nn="test-loss">0.000</dd></div>
+          <div class="nn-spark"><canvas data-nn="spark" role="img" aria-label={s.lossChart}></canvas></div>
+        </dl>
+      </div>
+      <p class="sr-only" aria-live="polite" data-nn="live"></p>
+    </div>
+
+    <div slot="after" class="mt-10 grid gap-6 md:grid-cols-12">
+      <h2 class="nn-after-title md:col-span-4">{s.afterTitle}</h2>
+      <div class="space-y-4 text-dust md:col-span-8">
+        {s.after.map((p) => <p class="max-w-[62ch]">{p}</p>)}
+      </div>
+    </div>
+  </PlaygroundStage>
+</BaseLayout>
+
+<script>
+  import { mount } from "@/scripts/playground/neural-network/mount";
+  let unmount: (() => void) | null = null;
+  document.addEventListener("astro:page-load", () => {
+    unmount?.();
+    unmount = null;
+    const root = document.querySelector<HTMLElement>("[data-neural-network]");
+    if (root) unmount = mount(root);
+  });
+  document.addEventListener("astro:before-swap", () => {
+    unmount?.();
+    unmount = null;
+  });
+</script>
+
+<style>
+  .nn-play .nn-when-playing {
+    display: none;
+  }
+  .nn-play[aria-pressed="true"] .nn-when-playing {
+    display: inline-flex;
+  }
+  .nn-play[aria-pressed="true"] .nn-when-paused {
+    display: none;
+  }
+  .nn-play {
+    min-width: 8.5rem;
+    justify-content: center;
+  }
+  .btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  @media (max-width: 39.99rem) {
+    .nn-transport {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      width: 100%;
+      gap: 0.5rem;
+    }
+    .nn-transport .btn {
+      min-height: 2.75rem;
+      padding: 0.35rem 0.7rem;
+      gap: 0.4rem;
+      font-size: var(--text-sm);
+      font-stretch: 100%;
+      line-height: 1.15;
+      justify-content: center;
+      min-width: 0;
+    }
+    .nn-fields {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+    }
+    .nn-field select,
+    .nn-field input[type="range"] {
+      width: 100%;
+      min-width: 0;
+    }
+  }
+  .nn-field {
+    display: grid;
+    gap: 0.35rem;
+    font-size: var(--text-sm);
+    color: var(--color-dust);
+  }
+  .nn-field output {
+    color: var(--color-key);
+    font-variant-numeric: tabular-nums;
+  }
+  .nn-field select {
+    min-height: 2.5rem;
+    min-width: 7.5rem;
+    padding: 0 2rem 0 0.75rem;
+    border-radius: 0.5rem;
+    border: 1px solid var(--color-line);
+    background: var(--color-backdrop-deep)
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%23b9ada6' stroke-width='2'%3E%3Cpath d='m2 4 4 4 4-4'/%3E%3C/svg%3E")
+      no-repeat right 0.7rem center;
+    color: var(--color-key);
+    font-size: var(--text-sm);
+    appearance: none;
+  }
+  .nn-field select:disabled {
+    opacity: 0.45;
+  }
+  .nn-field input[type="range"] {
+    width: 9rem;
+    height: 2.5rem;
+    accent-color: var(--color-silver);
+  }
+
+  .nn-root {
+    position: relative;
+    display: grid;
+    gap: 0;
+    min-height: min(78svh, 46rem);
+  }
+  @media (min-width: 64rem) {
+    .nn-root {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    }
+    .nn-col-net {
+      border-right: 1px solid var(--color-line);
+    }
+  }
+  .nn-col {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 1rem;
+    gap: 0.75rem;
+  }
+  @media (min-width: 40rem) {
+    .nn-col {
+      padding: 1.25rem 1.5rem;
+    }
+  }
+  .nn-col-net {
+    border-bottom: 1px solid var(--color-line);
+  }
+  @media (min-width: 64rem) {
+    .nn-col-net {
+      border-bottom: 0;
+    }
+  }
+
+  .nn-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+    min-height: 2.75rem;
+    font-size: var(--text-sm);
+  }
+  .nn-bar-label {
+    font-stretch: 112%;
+    font-weight: 600;
+  }
+  .nn-bar-label output {
+    font-variant-numeric: tabular-nums;
+    color: var(--color-silver);
+    margin-left: 0.25rem;
+  }
+  .nn-pair {
+    display: inline-flex;
+    gap: 0.25rem;
+  }
+  .nn-mini,
+  .nn-root :global(.nn-row-btn) {
+    display: inline-grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 999px;
+    box-shadow: inset 0 0 0 1px var(--color-line);
+    color: var(--color-key);
+    background: var(--color-backdrop-deep);
+    transition: background-color 0.2s;
+  }
+  .nn-mini:hover:not(:disabled),
+  .nn-root :global(.nn-row-btn:hover:not(:disabled)) {
+    background: var(--color-backdrop-lift);
+  }
+  .nn-mini:disabled,
+  .nn-root :global(.nn-row-btn:disabled) {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+
+  .nn-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 2.5rem;
+    padding: 0 0.9rem;
+    border-radius: 999px;
+    box-shadow: inset 0 0 0 1px var(--color-line);
+    color: var(--color-key);
+  }
+  .nn-toggle[aria-pressed="true"] {
+    background: var(--color-silver);
+    color: var(--color-backdrop-deep);
+  }
+  .nn-toggle:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+  .nn-seg {
+    display: inline-flex;
+    border-radius: 999px;
+    box-shadow: inset 0 0 0 1px var(--color-line);
+  }
+  .nn-seg button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2.5rem;
+    padding: 0 0.85rem;
+    border-radius: 999px;
+    color: var(--color-dust);
+  }
+  .nn-seg button[aria-pressed="true"] {
+    color: var(--color-key);
+    box-shadow: inset 0 0 0 1.5px var(--color-silver);
+  }
+  .nn-dot {
+    width: 0.7rem;
+    height: 0.7rem;
+    border-radius: 999px;
+  }
+  .nn-dot-one {
+    background: var(--color-key);
+  }
+  .nn-dot-zero {
+    box-shadow: inset 0 0 0 2px var(--color-silver);
+  }
+
+  .nn-diagram-wrap {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 18rem;
+  }
+  .nn-diagram-wrap canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: 0.75rem;
+  }
+  .nn-row-buttons {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .nn-root :global(.nn-row-ctl) {
+    position: absolute;
+    right: 0;
+    display: flex;
+    gap: 0.25rem;
+    transform: translateY(-50%);
+    pointer-events: auto;
+  }
+  .nn-root :global(.nn-row-btn) {
+    width: 2rem;
+    height: 2rem;
+  }
+  .nn-readout {
+    min-height: 3em;
+    font-size: var(--text-sm);
+    color: var(--color-dust);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .nn-map-wrap {
+    position: relative;
+    width: min(100%, 40rem, 62svh);
+    aspect-ratio: 1;
+    align-self: center;
+  }
+  .nn-map-wrap canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: 0.5rem;
+    touch-action: manipulation;
+  }
+  .nn-map-wrap[data-drawing="true"] canvas {
+    cursor: crosshair;
+  }
+  .nn-map-hint {
+    position: absolute;
+    left: 0.75rem;
+    right: 0.75rem;
+    bottom: 0.6rem;
+    font-size: var(--text-xs);
+    color: var(--color-key);
+    text-shadow: 0 1px 3px rgb(0 0 0 / 0.8);
+    pointer-events: none;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .nn-stats {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 0.75rem 1.75rem;
+  }
+  .nn-stats dt {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: var(--text-xs);
+    color: var(--color-dust);
+  }
+  .nn-stats dd {
+    font-size: var(--text-xl);
+    font-weight: 650;
+    font-stretch: 112%;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+  }
+  .nn-key {
+    width: 1rem;
+    height: 0;
+    border-top: 2px solid var(--color-key);
+  }
+  .nn-key-test {
+    border-top: 2px dashed var(--color-silver);
+  }
+  .nn-spark {
+    flex: 1 1 10rem;
+    min-width: 8rem;
+    height: 2.75rem;
+    position: relative;
+  }
+  .nn-spark canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .nn-after-title {
+    font-stretch: 118%;
+    font-weight: 700;
+    font-size: var(--text-xl);
+    letter-spacing: -0.02em;
+  }
+</style>

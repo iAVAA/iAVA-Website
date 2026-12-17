@@ -1,0 +1,335 @@
+---
+import { getImage, Image } from "astro:assets";
+import { getCollection, render } from "astro:content";
+import Icon from "@/components/ui/Icon.astro";
+import type { Locale } from "@/i18n/ui";
+import { getLocale, getTranslations, localizedPath } from "@/i18n/utils";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { type Project, projectSlug, sortProjects } from "@/lib/content";
+import { projectLd } from "@/lib/seo";
+
+export async function getStaticPaths() {
+  const all = (await getCollection("projects")).sort(sortProjects);
+  return all.map((entry) => {
+    const locale = entry.id.split("/")[0] as Locale;
+    const same = all.filter((p) => p.id.startsWith(`${locale}/`));
+    const next = same[(same.indexOf(entry) + 1) % same.length] as Project;
+    return { params: { locale, slug: projectSlug(entry) }, props: { entry, next } };
+  });
+}
+
+const { entry, next } = Astro.props;
+const locale = getLocale(Astro.params.locale);
+const t = getTranslations(locale);
+const { Content } = await render(entry);
+const d = entry.data;
+const slug = projectSlug(entry);
+const linkLabels: Record<string, string> = {
+  repo: t("work.repo"),
+  live: t("work.live"),
+  youtube: "YouTube",
+  marketplace: "Marketplace",
+};
+const linkIcons: Record<string, { brand?: string; name?: string }> = {
+  repo: { brand: "github" },
+  live: { name: "arrow-up-right" },
+  youtube: { brand: "youtube" },
+  marketplace: { name: "arrow-up-right" },
+};
+const site = Astro.site ?? new URL("https://iavaa.github.io");
+const ld = projectLd({
+  name: d.title,
+  description: d.summary,
+  url: new URL(Astro.url.pathname, site).href,
+  inLanguage: locale,
+  datePublished: d.date,
+  keywords: d.tags,
+  codeRepository: d.links.repo,
+  image:
+    (d.cover ?? d.gallery?.[0]?.src)
+      ? new URL((d.cover ?? d.gallery?.[0]?.src)?.src ?? "", site).href
+      : undefined,
+  authorUrl: new URL(import.meta.env.BASE_URL, site).href,
+});
+// Shots share one size in a grid under the header; each opens full size.
+const shots = await Promise.all(
+  (d.gallery ?? (d.cover ? [{ src: d.cover, alt: d.coverAlt ?? "" }] : [])).map(async (g) => ({
+    ...g,
+    full: (await getImage({ src: g.src, width: Math.min(g.src.width, 2000), format: "webp" })).src,
+  })),
+);
+const links = Object.entries(d.links).filter(([, v]) => v) as [string, string][];
+---
+<BaseLayout
+  locale={locale}
+  title={d.title}
+  description={d.summary}
+  type="article"
+  parents={[{ name: t("nav.work"), path: localizedPath(locale, "/work") }]}
+  jsonLd={[ld]}
+>
+  <article>
+    <header class="wrap pt-[calc(var(--header-h)+3rem)]">
+      <a href={localizedPath(locale, "/work")} class="inline-flex items-center gap-2 text-sm text-dust hover:text-key">
+        <Icon name="arrow-left" />
+        {t("work.back")}
+      </a>
+      <h1 class="display mt-10 text-[clamp(2.75rem,8vw,7rem)]" transition:name={`title-${slug}`}>{d.title}</h1>
+      <p class="mt-6 max-w-2xl text-xl text-key/90 md:text-2xl md:leading-snug">{d.summary}</p>
+
+      <dl class="mt-12 grid gap-6 border-t border-line pt-6 sm:grid-cols-3">
+        <div>
+          <dt class="text-sm text-dust">{t("work.year")}</dt>
+          <dd class="mt-1 flex items-center gap-2">
+            {d.ongoing && <span class="live-dot" aria-hidden="true" />}
+            {d.date.getFullYear()}
+          </dd>
+        </div>
+        <div>
+          <dt class="text-sm text-dust">{t("work.type")}</dt>
+          <dd class="mt-1">{d.kinds.map((k) => t(`work.kind.${k}`)).join(", ")}</dd>
+        </div>
+        <div>
+          <dt class="text-sm text-dust">{t("work.stack")}</dt>
+          <dd class="mt-1">{d.tags.join(", ")}</dd>
+        </div>
+      </dl>
+
+      {
+        (links.length > 0 || d.private) && (
+          <div class="mt-8 flex flex-wrap gap-3">
+            {links.map(([k, href]) => (
+              <a href={href} class="btn btn-ghost" target="_blank" rel="noopener">
+                <Icon {...(linkIcons[k] ?? { name: "arrow-up-right" })} />
+                {linkLabels[k] ?? k}
+              </a>
+            ))}
+            {d.private && <p class="self-center text-sm text-dust">{t("work.private")}</p>}
+          </div>
+        )
+      }
+    </header>
+
+    {
+      shots.length > 0 && (
+        <div class="shots wrap mt-16">
+          {shots.map((g) => (
+            <figure>
+              <a href={g.full} class="shot" data-zoom aria-label={`${t("work.zoom")}: ${g.alt}`}>
+                <Image
+                  src={g.src}
+                  alt={g.alt}
+                  widths={[400, 640, 960]}
+                  sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 92vw"
+                  class="shot-img"
+                />
+              </a>
+              {g.alt && <figcaption class="shot-caption">{g.alt}</figcaption>}
+            </figure>
+          ))}
+        </div>
+      )
+    }
+
+    <div class="wrap mt-16">
+      <div class="prose-studio">
+        <Content />
+      </div>
+    </div>
+
+    <dialog class="viewer" aria-label={t("work.zoom")}>
+      <button type="button" class="viewer-close btn btn-ghost" data-close>
+        <Icon name="x" />
+        {t("nav.close")}
+      </button>
+      <img alt="" class="viewer-img" />
+    </dialog>
+
+    <nav class="wrap mt-32" aria-label={t("work.next")}>
+      <a href={localizedPath(locale, `/work/${projectSlug(next)}`)} class="next group block border-t border-line pt-8">
+        <span class="text-sm text-dust">{t("work.next")}</span>
+        <span class="next-title mt-3 flex items-center justify-between gap-6 text-[clamp(2rem,6vw,5rem)] leading-none font-bold">
+          {next.data.title}
+          <Icon name="arrow-right" />
+        </span>
+      </a>
+    </nav>
+  </article>
+</BaseLayout>
+
+<script>
+  // Click a shot to see it full size; Esc, the button or a click anywhere closes it.
+  function setupViewer() {
+    const dialog = document.querySelector<HTMLDialogElement>("dialog.viewer");
+    const img = dialog?.querySelector<HTMLImageElement>(".viewer-img");
+    if (!dialog || !img) return;
+    for (const a of document.querySelectorAll<HTMLAnchorElement>("a[data-zoom]")) {
+      a.onclick = (e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+        e.preventDefault();
+        img.src = a.href;
+        img.alt = a.querySelector("img")?.alt ?? "";
+        dialog.classList.remove("is-closing");
+        dialog.showModal();
+      };
+    }
+    // Play the closing animation first, then close for real.
+    const close = () => {
+      if (!dialog.open || dialog.classList.contains("is-closing")) return;
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        dialog.close();
+        return;
+      }
+      dialog.classList.add("is-closing");
+      dialog.addEventListener(
+        "animationend",
+        () => {
+          dialog.classList.remove("is-closing");
+          dialog.close();
+        },
+        { once: true },
+      );
+    };
+    dialog.onclick = close;
+    dialog.oncancel = (e) => {
+      e.preventDefault();
+      close();
+    };
+  }
+  document.addEventListener("astro:page-load", setupViewer);
+</script>
+
+<style>
+  /* Shots sit on a lifted mat with concentric corners, like prints on a light table. */
+  .shot {
+    display: block;
+    padding: 0.375rem;
+    border-radius: 1.125rem;
+    background: var(--color-backdrop-lift);
+    box-shadow:
+      inset 0 0 0 1px var(--color-line),
+      0 2.5rem 4rem -2rem rgb(20 16 15 / 0.7);
+    cursor: zoom-in;
+    transition:
+      transform 0.6s var(--ease-out-expo),
+      box-shadow 0.6s var(--ease-out-expo);
+  }
+  /* Every shot gets the same frame: a fixed 16:10 window showing the top of the screen. */
+  .shots {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem 1.25rem;
+  }
+  @media (min-width: 640px) {
+    .shots {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 1024px) {
+    .shots {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  .shot :global(.shot-img) {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    object-position: top center;
+    border-radius: 0.75rem;
+  }
+  .shot:hover {
+    transform: translateY(-0.25rem);
+    box-shadow:
+      inset 0 0 0 1px rgb(200 205 211 / 0.35),
+      0 3rem 5rem -2rem rgb(20 16 15 / 0.8);
+  }
+  .shot-caption {
+    margin-top: 0.85rem;
+    padding-inline: 0.5rem;
+    max-width: 60ch;
+    color: var(--color-dust);
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+  .viewer {
+    max-width: none;
+    max-height: none;
+    width: 100vw;
+    height: 100dvh;
+    margin: 0;
+    padding: clamp(1rem, 4vw, 3rem);
+    border: 0;
+    background: transparent;
+    cursor: zoom-out;
+  }
+  .viewer[open] {
+    display: grid;
+    place-items: center;
+    animation: viewer-in 0.45s var(--ease-out-expo);
+  }
+  .viewer::backdrop {
+    background: rgb(28 23 22 / 0.88);
+    backdrop-filter: blur(10px);
+    animation: backdrop-in 0.45s var(--ease-out-expo);
+  }
+  .viewer.is-closing {
+    animation: viewer-out 0.3s cubic-bezier(0.4, 0, 1, 1) forwards;
+  }
+  .viewer.is-closing::backdrop {
+    animation: backdrop-out 0.32s ease-in forwards;
+  }
+  .viewer-img {
+    max-width: 100%;
+    max-height: calc(100dvh - 7rem);
+    border-radius: 1rem;
+    box-shadow: 0 0 0 1px var(--color-line);
+  }
+  .viewer-close {
+    position: fixed;
+    top: 1rem;
+    right: 1rem;
+    background: rgb(43 36 34 / 0.8);
+  }
+  @keyframes viewer-in {
+    from {
+      opacity: 0;
+      transform: scale(0.97);
+    }
+  }
+  @keyframes viewer-out {
+    to {
+      opacity: 0;
+      transform: scale(0.96) translateY(0.75rem);
+    }
+  }
+  @keyframes backdrop-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes backdrop-out {
+    to {
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .shot,
+    .viewer[open],
+    .viewer::backdrop {
+      transition: none;
+      animation: none;
+    }
+    .shot:hover {
+      transform: none;
+    }
+  }
+  .next-title {
+    font-stretch: 100%;
+    letter-spacing: -0.03em;
+    transition: font-stretch 0.8s var(--ease-out-expo);
+  }
+  .next:hover .next-title {
+    font-stretch: 125%;
+  }
+</style>

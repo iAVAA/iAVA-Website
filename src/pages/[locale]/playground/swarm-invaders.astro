@@ -1,0 +1,397 @@
+---
+import PlaygroundStage from "@/components/playground/PlaygroundStage.astro";
+import Icon from "@/components/ui/Icon.astro";
+import { pgStrings } from "@/i18n/playground/swarm-invaders";
+import { getLocale, getTranslations, localizedPath } from "@/i18n/utils";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { localeStaticPaths } from "@/lib/paths";
+
+export const getStaticPaths = localeStaticPaths;
+const locale = getLocale(Astro.params.locale);
+const s = pgStrings(locale);
+
+const legend = ["drifter", "diver", "shield", "sniper", "splitter"] as const;
+/** Same shapes the canvas draws, in a -1..1 box. */
+const shapes: Record<(typeof legend)[number], string> = {
+  drifter: '<path d="M-1 -0.6 L0 0.6 L1 -0.6 L0 -0.05 Z" />',
+  diver: '<path d="M0 -1 L0.62 0 L0 1 L-0.62 0 Z M0 -0.45 L0 0.45" />',
+  shield:
+    '<path d="M-0.94 0.04 A1 1 0 0 0 0.94 0.04" /><path d="M-0.56 -0.08 A0.6 0.6 0 0 0 0.56 -0.08" />',
+  sniper:
+    '<circle r="0.72" /><circle r="0.14" class="fill" /><path d="M0 -1.1 L0 -0.82 M0 1.1 L0 0.82 M-1.1 0 L-0.82 0 M1.1 0 L0.82 0" />',
+  splitter: '<circle cx="-0.36" r="0.6" /><circle cx="0.36" r="0.6" />',
+};
+---
+<BaseLayout
+  locale={locale}
+  title={s.title}
+  description={s.intro}
+  parents={[{ name: getTranslations(locale)("playground.title"), path: localizedPath(locale, "/playground") }]}
+>
+  <PlaygroundStage locale={locale} title={s.title} intro={s.intro} techniques={[...s.techniques]}>
+    <Fragment slot="controls">
+      <button type="button" class="btn btn-ghost si-pause" data-si="pause" aria-pressed="false" disabled>
+        <span class="si-when-running inline-flex items-center gap-2"><Icon name="pause" />{s.pause}</span>
+        <span class="si-when-paused inline-flex items-center gap-2"><Icon name="play" />{s.resume}</span>
+      </button>
+      <button type="button" class="btn btn-ghost si-toggle" data-si="debug" aria-pressed="false" aria-keyshortcuts="V">
+        <Icon name="scan-eye" />{s.showAi}
+      </button>
+      <button type="button" class="btn btn-ghost" data-si="restart" disabled>
+        <Icon name="rotate-ccw" />{s.restart}
+      </button>
+    </Fragment>
+
+    <div data-swarm-invaders data-labels={JSON.stringify(s)} class="si-root absolute inset-0" tabindex="-1">
+      <canvas class="si-canvas absolute inset-0 size-full" role="img" aria-label={s.canvasLabel}></canvas>
+
+      <div class="si-hud" aria-hidden="true">
+        <div class="si-hud-group">
+          <span class="si-stat"><span class="si-k">{s.score}</span> <span class="si-v" data-si="score">0</span></span>
+          <span class="si-combo" data-si="combo" hidden></span>
+        </div>
+        <span class="si-stat"><span class="si-k">{s.wave}</span> <span class="si-v" data-si="wave">1</span></span>
+        <div class="si-hud-group">
+          <span class="si-lives" data-si="lives" aria-label={s.lives}></span>
+          <span class="si-iq" title={s.iqHint}>
+            <span class="si-k si-k-long">{s.iq}</span>
+            <span class="si-k si-k-short">{s.iqShort}</span>
+            <span class="si-meter"><span class="si-meter-fill" data-si="iq-fill"></span></span>
+            <span class="si-v" data-si="iq">30</span>
+          </span>
+        </div>
+      </div>
+
+      <div class="si-screen" data-screen="start">
+        <div class="si-card">
+          <p class="si-title">{s.title}</p>
+          <p class="si-copy">{s.rules}</p>
+          <p class="si-copy si-only-fine">{s.controlsKeys}</p>
+          <p class="si-copy si-only-coarse">{s.controlsTouch}</p>
+          <p class="si-best">{s.best} <span data-si="best-start">0</span></p>
+          <button type="button" class="btn btn-key si-big" data-si="start"><Icon name="play" />{s.start}</button>
+        </div>
+      </div>
+
+      <div class="si-screen" data-screen="pause" hidden>
+        <div class="si-card">
+          <p class="si-title">{s.paused}</p>
+          <p class="si-copy si-only-fine">{s.pausedHint}</p>
+          <button type="button" class="btn btn-key si-big" data-si="resume"><Icon name="play" />{s.resume}</button>
+        </div>
+      </div>
+
+      <div class="si-screen" data-screen="over" hidden>
+        <div class="si-card">
+          <p class="si-title">{s.gameOver}</p>
+          <p class="si-newbest" data-si="newbest" hidden>{s.newBest}</p>
+          <dl class="si-results">
+            <div><dt>{s.finalScore}</dt><dd data-si="final-score">0</dd></div>
+            <div><dt>{s.best}</dt><dd data-si="final-best">0</dd></div>
+            <div><dt>{s.wavesCleared}</dt><dd data-si="final-waves">0</dd></div>
+            <div><dt>{s.accuracy}</dt><dd data-si="final-acc">0%</dd></div>
+          </dl>
+          <button type="button" class="btn btn-key si-big" data-si="again"><Icon name="rotate-ccw" />{s.playAgain}</button>
+        </div>
+      </div>
+
+      <p class="si-touch-hint" data-si="touch-hint" hidden>{s.touchHint}</p>
+      <p class="sr-only" aria-live="polite" data-si="live"></p>
+    </div>
+
+    <div slot="after" class="si-after mt-14 grid gap-12 md:grid-cols-12">
+      <section class="md:col-span-7">
+        <h2 class="si-h2">{s.legendTitle}</h2>
+        <ul class="mt-6 border-b border-line">
+          {
+            legend.map((k) => (
+              <li class="si-legend-row border-t border-line">
+                <svg class="si-shape" data-kind={k} viewBox="-1.3 -1.3 2.6 2.6" aria-hidden="true" set:html={shapes[k]} />
+                <span class="si-legend-name">{s.kinds[k].name}</span>
+                <span class="text-dust">{s.kinds[k].text}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+      <section class="md:col-span-5">
+        <h2 class="si-h2">{s.aboutTitle}</h2>
+        {s.about.map((p) => <p class="mt-5 text-dust leading-relaxed">{p}</p>)}
+      </section>
+    </div>
+  </PlaygroundStage>
+</BaseLayout>
+
+<script>
+  import { mount } from "@/scripts/playground/swarm-invaders/mount";
+  let unmount: (() => void) | null = null;
+  document.addEventListener("astro:page-load", () => {
+    unmount?.();
+    unmount = null;
+    const root = document.querySelector<HTMLElement>("[data-swarm-invaders]");
+    if (root) unmount = mount(root);
+  });
+  document.addEventListener("astro:before-swap", () => {
+    unmount?.();
+    unmount = null;
+  });
+</script>
+
+<style>
+  .si-root {
+    outline: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .si-root.is-running {
+    touch-action: none;
+  }
+  .si-root:focus-visible {
+    box-shadow: inset 0 0 0 2px var(--color-silver);
+    border-radius: 1.5rem;
+  }
+
+  .si-pause .si-when-paused,
+  .si-pause[aria-pressed="true"] .si-when-running {
+    display: none;
+  }
+  .si-pause[aria-pressed="true"] .si-when-paused {
+    display: inline-flex;
+  }
+  .si-toggle[aria-pressed="true"] {
+    background: var(--color-silver);
+    color: var(--color-backdrop-deep);
+    box-shadow: none;
+  }
+  :global(.pg-controls) .btn:disabled {
+    opacity: 0.4;
+    pointer-events: none;
+  }
+
+  .si-hud {
+    position: absolute;
+    inset: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.85rem 1.25rem;
+    font-size: var(--text-sm);
+    font-variant-numeric: tabular-nums;
+    pointer-events: none;
+    border-bottom: 1px solid var(--color-line);
+  }
+  .si-hud-group {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  .si-k {
+    color: var(--color-dust);
+  }
+  .si-v {
+    font-weight: 650;
+    font-stretch: 112%;
+  }
+  .si-combo {
+    color: var(--color-silver);
+    font-weight: 700;
+    font-stretch: 125%;
+  }
+  .si-lives {
+    display: inline-flex;
+    gap: 0.3rem;
+  }
+  .si-lives :global(i) {
+    display: block;
+    width: 0.8rem;
+    height: 0.7rem;
+    background: var(--color-key);
+    clip-path: polygon(50% 0, 100% 100%, 50% 78%, 0 100%);
+  }
+  .si-lives :global(i.lost) {
+    background: rgb(241 236 230 / 0.18);
+  }
+  .si-iq {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .si-k-short {
+    display: none;
+  }
+  .si-meter {
+    position: relative;
+    width: 4.5rem;
+    height: 0.3rem;
+    border-radius: 999px;
+    background: rgb(241 236 230 / 0.12);
+    overflow: hidden;
+  }
+  .si-meter-fill {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 30%;
+    background: var(--color-silver);
+    border-radius: inherit;
+  }
+
+  .si-screen {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: 4rem 1.25rem 1.25rem;
+    background: rgb(43 36 34 / 0.72);
+  }
+  .si-screen[hidden] {
+    display: none;
+  }
+  .si-card {
+    max-width: 30rem;
+    text-align: center;
+  }
+  .si-title {
+    font-size: clamp(2.25rem, 6vw, 3.75rem);
+    font-weight: 800;
+    font-stretch: 125%;
+    line-height: 0.95;
+    letter-spacing: -0.01em;
+  }
+  .si-copy {
+    margin-top: 1rem;
+    color: var(--color-dust);
+  }
+  .si-best,
+  .si-newbest {
+    margin-top: 1.25rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-silver);
+  }
+  .si-newbest {
+    color: var(--color-tally);
+    font-weight: 650;
+  }
+  .si-big {
+    margin-top: 1.75rem;
+    min-height: 3.5rem;
+    padding: 0 2rem;
+    font-size: var(--text-md);
+  }
+  .si-results {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem 2rem;
+    margin-top: 1.5rem;
+    text-align: left;
+  }
+  .si-results div {
+    border-top: 1px solid var(--color-line);
+    padding-top: 0.5rem;
+  }
+  .si-results dt {
+    color: var(--color-dust);
+    font-size: var(--text-sm);
+  }
+  .si-results dd {
+    font-size: var(--text-xl);
+    font-weight: 700;
+    font-stretch: 112%;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .si-only-coarse {
+    display: none;
+  }
+  @media (pointer: coarse) {
+    .si-only-coarse {
+      display: block;
+    }
+    .si-only-fine {
+      display: none;
+    }
+  }
+
+  .si-touch-hint {
+    position: absolute;
+    left: 50%;
+    bottom: 1.25rem;
+    translate: -50% 0;
+    padding: 0.4rem 0.9rem;
+    border: 1px solid var(--color-line);
+    border-radius: 999px;
+    color: var(--color-dust);
+    font-size: var(--text-sm);
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  .si-h2 {
+    font-size: var(--text-xl);
+    font-weight: 750;
+    font-stretch: 118%;
+  }
+  .si-legend-row {
+    display: grid;
+    grid-template-columns: 2.75rem 7rem 1fr;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 0;
+  }
+  .si-legend-name {
+    font-weight: 650;
+    font-stretch: 112%;
+  }
+  .si-shape {
+    width: 2rem;
+    height: 2rem;
+    fill: none;
+    stroke: var(--color-silver);
+    stroke-width: 0.14;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+  .si-shape :global(.fill) {
+    fill: currentColor;
+  }
+  .si-shape[data-kind="diver"] {
+    stroke: var(--color-key);
+    color: var(--color-key);
+  }
+  .si-shape[data-kind="shield"],
+  .si-shape[data-kind="splitter"] {
+    stroke: var(--color-dust);
+  }
+  .si-shape[data-kind="sniper"] {
+    color: var(--color-silver);
+  }
+  .si-shape[data-kind="shield"] {
+    stroke-width: 0.2;
+  }
+
+  @media (max-width: 640px) {
+    .si-hud {
+      padding: 0.6rem 0.8rem;
+      font-size: var(--text-xs);
+      gap: 0.5rem;
+    }
+    .si-hud-group {
+      gap: 0.6rem;
+    }
+    .si-meter {
+      width: 2.5rem;
+    }
+    .si-iq .si-k-long {
+      display: none;
+    }
+    .si-iq .si-k-short {
+      display: inline;
+    }
+    .si-legend-row {
+      grid-template-columns: 2.25rem 1fr;
+    }
+    .si-legend-row > .text-dust {
+      grid-column: 2;
+    }
+  }
+</style>

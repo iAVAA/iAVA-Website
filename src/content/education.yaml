@@ -1,0 +1,57 @@
+- id: msc
+  institution: Sapienza University of Rome
+  institutionUrl: https://www.uniroma1.it/en
+  degree:
+    {
+      en: M.Sc. in Engineering in Computer Science and Artificial Intelligence,
+      it: Laurea magistrale in Engineering in Computer Science and Artificial Intelligence,
+      es: Máster en Engineering in Computer Science and Artificial Intelligence,
+    }
+  location: { en: Rome, it: Roma, es: Roma }
+  start: "2026-11"
+  end: null
+  status: { en: "In progress: first year", it: "In corso: primo anno", es: "En curso: primer año" }
+  description:
+    en: First-year student. The course covers artificial intelligence, machine learning, intelligent systems and advanced software engineering.
+    it: Sono al primo anno. Il corso copre intelligenza artificiale, machine learning, sistemi intelligenti e ingegneria del software avanzata.
+    es: "Estoy en el primer año. El programa cubre inteligencia artificial, machine learning, sistemas inteligentes e ingeniería de software avanzada."
+- id: bsc
+  institution: Sapienza University of Rome
+  institutionUrl: https://www.uniroma1.it/en
+  degree:
+    {
+      en: B.Sc. in Computer Engineering,
+      it: Laurea triennale in Ingegneria Informatica,
+      es: Grado en Ingeniería Informática,
+    }
+  location: { en: Rome, it: Roma, es: Roma }
+  start: "2023-09"
+  end: "2026-11"
+  description:
+    en: Thesis on agentic AI systems.
+    it: Tesi sui sistemi di intelligenza artificiale ad agenti.
+    es: Trabajo de fin de grado sobre sistemas de IA basados en agentes.
+  courses:
+    - {
+        en: Algorithms and data structures,
+        it: Algoritmi e strutture dati,
+        es: Algoritmos y estructuras de datos,
+      }
+    - { en: Operating systems, it: Sistemi operativi, es: Sistemas operativos }
+    - { en: Computer networks, it: Reti di calcolatori, es: Redes de computadores }
+    - { en: Databases, it: Basi di dati, es: Bases de datos }
+    - { en: Artificial intelligence, it: Intelligenza artificiale, es: Inteligencia artificial }
+    - { en: Cybersecurity, it: Sicurezza informatica, es: Ciberseguridad }
+- id: rosselli
+  institution: IIS Carlo e Nello Rosselli
+  institutionUrl: https://www.isrosselliaprilia.edu.it/
+  degree:
+    {
+      en: High school diploma in Information and Communication Technology,
+      it: Diploma di istruzione tecnica in Informatica e Telecomunicazioni,
+      es: Bachillerato técnico en Informática y Telecomunicaciones,
+    }
+  location: { en: Aprilia, it: Aprilia, es: Aprilia }
+  start: "2018-09"
+  end: "2023-06"
+  grade: "100/100"

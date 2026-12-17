@@ -1,0 +1,34 @@
+---
+import Hero from "@/components/home/Hero.astro";
+import NowStrip from "@/components/home/NowStrip.astro";
+import Icon from "@/components/ui/Icon.astro";
+import ProjectRow from "@/components/work/ProjectRow.astro";
+import { getLocale, getTranslations, localizedPath } from "@/i18n/utils";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { getProjects } from "@/lib/content";
+import { localeStaticPaths } from "@/lib/paths";
+
+export const getStaticPaths = localeStaticPaths;
+
+const locale = getLocale(Astro.params.locale);
+const t = getTranslations(locale);
+const featured = (await getProjects(locale)).filter((p) => p.data.featured);
+---
+<BaseLayout locale={locale}>
+  <Hero locale={locale} />
+  <NowStrip locale={locale} />
+
+  <section class="wrap py-16" aria-labelledby="work-title">
+    <div class="flex flex-wrap items-end justify-between gap-6">
+      <h2 id="work-title" class="section-title">{t("work.title")}</h2>
+      <a href={localizedPath(locale, "/work")} class="btn btn-ghost">
+        {t("work.all")}
+        <Icon name="arrow-right" />
+      </a>
+    </div>
+    <ul class="mt-12 border-b border-line">
+      {featured.map((p) => <ProjectRow project={p} locale={locale} />)}
+    </ul>
+  </section>
+
+</BaseLayout>

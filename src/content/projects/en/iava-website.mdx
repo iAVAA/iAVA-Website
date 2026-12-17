@@ -1,0 +1,17 @@
+---
+title: This website
+summary: Version two of my portfolio, rebuilt from scratch with Astro and three.js.
+kinds: [web, 3d]
+date: 2026-12-01
+tags: [Astro, three.js, WebGL, Tailwind CSS, TypeScript]
+links: { repo: "https://github.com/iAVAA/iAVA-Website" }
+order: 6
+---
+
+The first version was a jQuery template with every page duplicated by hand in two languages.
+Version two is a static **Astro** site: pages ship as plain HTML and only the interactive parts load
+JavaScript, as small TypeScript modules.
+
+- Content (projects, experience, education) lives in typed collections, written once and validated at build time.
+- English, Italian and Spanish come from the same source, and a missing translation fails the type check.
+- The home page doubles as a platformer: the letters, buttons and project rows are the level, and the game code loads only when you press play.

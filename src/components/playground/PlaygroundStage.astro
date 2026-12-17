@@ -1,0 +1,47 @@
+---
+import Icon from "@/components/ui/Icon.astro";
+import type { Locale } from "@/i18n/ui";
+import { getTranslations, localizedPath } from "@/i18n/utils";
+
+/**
+ * Shared frame for every Playground experiment: title, one-line intro, what it demonstrates,
+ * and a full-width stage. Put the interactive root in the default slot and the controls in
+ * the "controls" slot.
+ */
+interface Props {
+  locale: Locale;
+  title: string;
+  intro: string;
+  /** Short list of the techniques this experiment shows. */
+  techniques: string[];
+}
+const { locale, title, intro, techniques } = Astro.props;
+const t = getTranslations(locale);
+---
+<section class="wrap pt-[calc(var(--header-h)+3rem)]">
+  <a href={localizedPath(locale, "/playground")} class="link inline-flex items-center gap-2 text-sm text-dust">
+    <Icon name="arrow-left" />
+    {t("playground.back")}
+  </a>
+  <h1 class="display mt-6 text-[clamp(2.5rem,7vw,5.5rem)]">{title}</h1>
+  <p class="lede mt-5">{intro}</p>
+  <ul class="mt-6 flex flex-wrap gap-2" aria-label={t("playground.techniques")}>
+    {techniques.map((x) => <li class="rounded-full border border-line px-3 py-1 text-sm text-dust">{x}</li>)}
+  </ul>
+</section>
+
+<section class="wrap mt-10 pb-24">
+  <div class="pg-controls flex flex-wrap items-center gap-3">
+    <slot name="controls" />
+  </div>
+  <div class="pg-stage relative mt-4 overflow-hidden rounded-3xl border border-line bg-backdrop-deep">
+    <slot />
+  </div>
+  <slot name="after" />
+</section>
+
+<style>
+  .pg-stage {
+    min-height: min(78svh, 46rem);
+  }
+</style>

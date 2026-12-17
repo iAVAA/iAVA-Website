@@ -1,0 +1,68 @@
+- {
+    id: ccna-srwe,
+    name: "CCNA: Switching, Routing and Wireless Essentials",
+    issuer: Cisco Networking Academy,
+    date: "2022-06",
+  }
+- {
+    id: cyber-essentials,
+    name: Cybersecurity Essentials,
+    issuer: Cisco Networking Academy,
+    date: "2022-04",
+    url: "https://www.credly.com/badges/5362e243-2b88-4a40-b45d-d1728feccc16/public_url",
+  }
+- {
+    id: google-digital,
+    name: Google Digital Training,
+    issuer: Google,
+    date: "2021-12",
+    url: "https://learndigital.withgoogle.com/link/1gcpw8lsohs",
+  }
+- {
+    id: hr-python,
+    name: Python (Basic),
+    issuer: HackerRank,
+    date: "2021-12",
+    url: "https://www.hackerrank.com/certificates/c9c091a8c5a3",
+  }
+- {
+    id: hr-java,
+    name: Java (Basic),
+    issuer: HackerRank,
+    date: "2021-12",
+    url: "https://www.hackerrank.com/certificates/4ce2dc46d2d9",
+  }
+- {
+    id: hr-csharp,
+    name: "C# (Basic)",
+    issuer: HackerRank,
+    date: "2021-12",
+    url: "https://www.hackerrank.com/certificates/a169b0b6dab3",
+  }
+- {
+    id: hr-js,
+    name: JavaScript (Basic),
+    issuer: HackerRank,
+    date: "2021-12",
+    url: "https://www.hackerrank.com/certificates/b7c31a8b759c",
+  }
+- {
+    id: hr-css,
+    name: CSS,
+    issuer: HackerRank,
+    date: "2021-12",
+    url: "https://www.hackerrank.com/certificates/5e2888a2cae1",
+  }
+- {
+    id: ccna-itn,
+    name: "CCNA: Introduction to Networks",
+    issuer: Cisco Networking Academy,
+    date: "2021-07",
+  }
+- {
+    id: intro-cyber,
+    name: Introduction to Cybersecurity,
+    issuer: Cisco Networking Academy,
+    date: "2021-05",
+  }
+- { id: it-essentials, name: IT Essentials, issuer: Cisco Networking Academy, date: "2019-05" }

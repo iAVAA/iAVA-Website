@@ -1,0 +1,83 @@
+---
+import ProjectRow from "@/components/work/ProjectRow.astro";
+import { getLocale, getTranslations } from "@/i18n/utils";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { getProjects } from "@/lib/content";
+import { localeStaticPaths } from "@/lib/paths";
+
+export const getStaticPaths = localeStaticPaths;
+const locale = getLocale(Astro.params.locale);
+const t = getTranslations(locale);
+const projects = await getProjects(locale);
+const kinds = [...new Set(projects.flatMap((p) => p.data.kinds))];
+---
+<BaseLayout locale={locale} title={t("nav.work")} description={t("work.intro")}>
+  <section class="wrap pt-[calc(var(--header-h)+4rem)]">
+    <h1 class="display text-[clamp(3rem,9vw,7.5rem)]">{t("nav.work")}</h1>
+    <p class="lede mt-6">{t("work.intro")}</p>
+  </section>
+
+  <section class="wrap mt-14" aria-label={t("nav.work")}>
+    <div class="filters flex flex-wrap gap-2" role="group" aria-label="Filter">
+      <button type="button" class="chip" aria-pressed="true" data-filter="all">{t("work.filter.all")}</button>
+      {
+        kinds.map((k) => (
+          <button type="button" class="chip" aria-pressed="false" data-filter={k}>
+            {t(`work.kind.${k}`)}
+          </button>
+        ))
+      }
+    </div>
+    <ul class="work-list mt-10 border-b border-line">
+      {projects.map((p) => <ProjectRow project={p} locale={locale} />)}
+    </ul>
+  </section>
+
+</BaseLayout>
+
+<style>
+  .chip {
+    min-height: 2.5rem;
+    padding: 0 1rem;
+    border-radius: 999px;
+    box-shadow: inset 0 0 0 1px var(--color-line);
+    color: var(--color-dust);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    transition:
+      background-color 0.3s,
+      color 0.3s,
+      font-stretch 0.5s var(--ease-out-expo);
+  }
+  .chip:hover {
+    color: var(--color-key);
+  }
+  .chip[aria-pressed="true"] {
+    background: var(--color-key);
+    color: var(--color-backdrop-deep);
+    font-stretch: 115%;
+  }
+  :global(.project-row[hidden]) {
+    display: none;
+  }
+</style>
+
+<script>
+  function setupFilters() {
+    const chips = document.querySelectorAll<HTMLButtonElement>(".filters .chip");
+    const rows = document.querySelectorAll<HTMLElement>(".work-list .project-row");
+    for (const chip of chips) {
+      chip.onclick = () => {
+        const f = chip.dataset.filter ?? "all";
+        for (const c of chips) c.setAttribute("aria-pressed", String(c === chip));
+        const apply = () => {
+          for (const r of rows) r.hidden = f !== "all" && !(r.dataset.kinds ?? "").split(" ").includes(f);
+        };
+        if ("startViewTransition" in document && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          document.startViewTransition(apply);
+        } else apply();
+      };
+    }
+  }
+  document.addEventListener("astro:page-load", setupFilters);
+</script>

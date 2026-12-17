@@ -1,0 +1,28 @@
+---
+title: Visualizzatore di pathfinding 3D
+summary: Confronta A*, Theta*, D* Lite e Jump Point Search sugli ostacoli che posizioni in una griglia 3D.
+kinds: [3d, web]
+date: 2026-05-01
+tags: [three.js, JavaScript, Octree, Docker, Nginx]
+links: { repo: "https://github.com/iAVAA/3D-Pathfinding" }
+featured: true
+order: 2
+gallery:
+  - src: ../../../assets/work/3d-pathfinding/compare.webp
+    alt: "Quattro algoritmi a confronto sulla stessa griglia 3D, con tempi e lunghezze del percorso"
+  - src: ../../../assets/work/3d-pathfinding/path.webp
+    alt: "A* che trova un percorso tra due punti nella griglia 3D"
+---
+
+Uno spazio 3D interattivo in cui scegli la dimensione della griglia, posizioni blocchi come
+ostacoli, fissi partenza e arrivo e lanci algoritmi diversi sulla stessa mappa.
+
+## Algoritmi
+
+- **A\***: il riferimento bilanciato.
+- **Theta\***: A\* con linea di vista, per percorsi più naturali a qualsiasi angolo.
+- **D\* Lite**: ripianifica in modo efficiente quando l'ambiente cambia.
+- **Jump Point Search** esteso alle tre dimensioni, velocissimo su griglie uniformi.
+
+Una tabella confronta lunghezza del percorso, passi e tempo di esecuzione. Un **octree** indicizza lo
+spazio per i controlli di collisione.

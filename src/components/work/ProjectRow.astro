@@ -1,0 +1,87 @@
+---
+import { Image } from "astro:assets";
+import Icon from "@/components/ui/Icon.astro";
+import type { Locale } from "@/i18n/ui";
+import { getTranslations, localizedPath } from "@/i18n/utils";
+import { type Project, projectSlug } from "@/lib/content";
+
+interface Props {
+  project: Project;
+  locale: Locale;
+}
+const { project, locale } = Astro.props;
+const t = getTranslations(locale);
+const slug = projectSlug(project);
+const { title, summary, kinds, date, ongoing, tags, gallery } = project.data;
+const cover = project.data.cover ?? gallery?.[0]?.src;
+const coverAlt = project.data.coverAlt ?? gallery?.[0]?.alt;
+---
+<li class="project-row group relative border-t border-line" data-kinds={kinds.join(" ")}>
+  <a
+    href={localizedPath(locale, `/work/${slug}`)}
+    class="grid gap-x-8 gap-y-3 py-7 md:grid-cols-[5rem_1fr_minmax(0,22rem)] md:items-baseline md:py-9"
+  >
+    <span class="condensed order-first text-sm text-dust md:order-none">
+      {ongoing ? <span class="inline-flex items-center gap-2"><span class="live-dot" aria-hidden="true" />{date.getFullYear()}</span> : date.getFullYear()}
+    </span>
+    <span class="min-w-0">
+      <span class="row-title block text-[clamp(1.75rem,4.4vw,3.5rem)] leading-[0.95] font-bold" transition:name={`title-${slug}`}>
+        {title}
+      </span>
+      <span class="mt-3 block text-sm text-dust">
+        {kinds.map((k) => t(`work.kind.${k}`)).join(", ")}
+      </span>
+    </span>
+    <span class="flex items-start justify-between gap-4 text-dust md:text-key/80">
+      <span>{summary}</span>
+      <span class="row-arrow mt-1 hidden text-xl md:inline-flex"><Icon name="arrow-up-right" /></span>
+    </span>
+  </a>
+  {
+    cover && (
+      <div class="row-cover pointer-events-none absolute top-1/2 right-[24rem] hidden w-44 lg:block" aria-hidden="true">
+        <Image src={cover} alt={coverAlt ?? ""} width={352} class="aspect-[4/3] rounded-lg object-cover object-top shadow-2xl" />
+      </div>
+    )
+  }
+  <span class="sr-only">{tags.join(", ")}</span>
+</li>
+
+<style>
+  .row-title {
+    font-stretch: 100%;
+    letter-spacing: -0.025em;
+    transition:
+      font-stretch 0.7s var(--ease-out-expo),
+      letter-spacing 0.7s var(--ease-out-expo);
+  }
+  .project-row:hover .row-title,
+  .project-row:focus-within .row-title {
+    font-stretch: 125%;
+    letter-spacing: -0.04em;
+  }
+  .project-row::before {
+    content: "";
+    position: absolute;
+    inset: -1px 0 auto;
+    height: 1px;
+    background: var(--color-silver);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.8s var(--ease-out-expo);
+  }
+  .project-row:hover::before {
+    transform: scaleX(1);
+  }
+  .row-cover {
+    opacity: 0;
+    transform: translateY(-50%) rotate(-4deg) scale(0.9);
+    transition:
+      opacity 0.4s,
+      transform 0.7s var(--ease-out-expo);
+  }
+  .project-row:hover .row-cover {
+    opacity: 1;
+    transform: translateY(-50%) rotate(3deg) scale(1);
+  }
+</style>

@@ -1,0 +1,216 @@
+---
+import { ClientRouter } from "astro:transitions";
+import archivoWdth from "@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url";
+import Footer from "@/components/layout/Footer.astro";
+import Header from "@/components/layout/Header.astro";
+import { defaultLocale, type Locale, localeNames, locales } from "@/i18n/ui";
+import { getTranslations, localizedPath, switchLocalePath, withBase } from "@/i18n/utils";
+import { profile } from "@/lib/profile";
+import {
+  breadcrumbLd,
+  type Crumb,
+  ldJson,
+  pageTitle,
+  personLd,
+  SITE_NAME,
+  websiteLd,
+} from "@/lib/seo";
+import "@/styles/global.css";
+
+interface Props {
+  locale: Locale;
+  /** Section name; the tab reads "iava - <title>". Omit on the home page. */
+  title?: string;
+  description?: string;
+  /** Social card image (site path or absolute URL). Defaults to the per-language card. */
+  image?: string;
+  imageAlt?: string;
+  type?: "website" | "article" | "profile";
+  noindex?: boolean;
+  /** Breadcrumbs between home and this page, e.g. Work on a project page. */
+  parents?: { name: string; path: string }[];
+  /** Extra schema.org objects for this page. */
+  jsonLd?: unknown[];
+}
+
+const {
+  locale,
+  title,
+  description,
+  image,
+  imageAlt,
+  noindex = false,
+  parents = [],
+  jsonLd = [],
+} = Astro.props;
+const t = getTranslations(locale);
+const isHome = !title;
+const fullTitle = pageTitle(title);
+const desc = description ?? t("meta.description");
+const site = Astro.site ?? new URL("https://iavaa.github.io");
+const abs = (path: string) => new URL(path, site).href;
+const canonical = abs(Astro.url.pathname);
+const homeUrl = abs(localizedPath(locale));
+const rootUrl = abs(withBase("/"));
+const alternates = locales.map((l) => ({
+  locale: l,
+  href: abs(switchLocalePath(Astro.url.pathname, l)),
+}));
+const langPaths = Object.fromEntries(
+  locales.map((l) => [l, switchLocalePath(Astro.url.pathname, l)]),
+);
+const xDefault = abs(switchLocalePath(Astro.url.pathname, defaultLocale));
+const ogImage = image
+  ? image.startsWith("http")
+    ? image
+    : abs(image)
+  : abs(withBase(`/og/${locale}.jpg`));
+const ogAlt = imageAlt ?? t("meta.ogAlt");
+const type = Astro.props.type ?? (isHome ? "profile" : "website");
+
+const crumbs: Crumb[] = [
+  { name: SITE_NAME, url: homeUrl },
+  ...parents.map((p) => ({ name: p.name, url: abs(p.path) })),
+  ...(title ? [{ name: title, url: canonical }] : []),
+];
+const ld: unknown[] = [
+  ...(isHome
+    ? [
+        personLd({
+          name: profile.name,
+          alternateName: SITE_NAME,
+          url: rootUrl,
+          image: abs(withBase(`/og/${locale}.jpg`)),
+          jobTitle: t("meta.role"),
+          description: desc,
+          email: profile.email,
+          sameAs: profile.links.map((l) => l.href),
+          knowsLanguage: ["it", "en", "es"],
+          alumniOf: { name: "Sapienza University of Rome", url: "https://www.uniroma1.it" },
+          worksFor: [
+            { name: "Babelscape", url: "https://babelscape.com" },
+            { name: "SASA: Sapienza Technology Team" },
+          ],
+          knowsAbout: [
+            "Software engineering",
+            "AI agents",
+            "Large language models",
+            "Drones",
+            "three.js",
+            "Computer graphics",
+          ],
+        }),
+        websiteLd(homeUrl, locale, rootUrl),
+      ]
+    : noindex
+      ? []
+      : [breadcrumbLd(crumbs)]),
+  ...jsonLd,
+];
+---
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline define:vars={{ here: locale, paths: langPaths }}>
+      // Show the site in the device language, unless the visitor picked one in the switcher.
+      // Crawlers and automated browsers keep the URL they asked for.
+      try {
+        const ua = navigator.userAgent;
+        if (!navigator.webdriver && !/bot|crawl|spider|slurp|lighthouse/i.test(ua)) {
+          const saved = localStorage.getItem("iava:lang");
+          let want = saved in paths ? saved : null;
+          if (!want) {
+            for (const l of navigator.languages || [navigator.language]) {
+              const code = String(l).toLowerCase().split(/[-_]/)[0];
+              if (code in paths) {
+                want = code;
+                break;
+              }
+            }
+          }
+          if (want && want !== here) location.replace(paths[want] + location.search + location.hash);
+        }
+      } catch {}
+    </script>
+    <title>{fullTitle}</title>
+    <meta name="description" content={desc} />
+    <meta name="author" content={profile.name} />
+    <meta name="robots" content={noindex ? "noindex, follow" : "index, follow, max-image-preview:large"} />
+    <meta name="theme-color" content="#2b2422" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="canonical" href={canonical} />
+    {alternates.map((a) => <link rel="alternate" hreflang={a.locale} href={a.href} />)}
+    <link rel="alternate" hreflang="x-default" href={xDefault} />
+    <link rel="preload" href={archivoWdth} as="font" type="font/woff2" crossorigin />
+    <link rel="icon" href={withBase("/favicon.svg")} type="image/svg+xml" />
+    <link rel="manifest" href={withBase("/site.webmanifest")} />
+    <link rel="sitemap" href={withBase("/sitemap-index.xml")} />
+
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:type" content={type} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={desc} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={localeNames[locale].og} />
+    {locales.filter((l) => l !== locale).map((l) => <meta property="og:locale:alternate" content={localeNames[l].og} />)}
+    <meta property="og:image" content={ogImage} />
+    {!image && <meta property="og:image:width" content="1200" />}
+    {!image && <meta property="og:image:height" content="630" />}
+    <meta property="og:image:alt" content={ogAlt} />
+    {type === "profile" && <meta property="profile:first_name" content="Salvatore" />}
+    {type === "profile" && <meta property="profile:last_name" content="Iavarone" />}
+    {type === "profile" && <meta property="profile:username" content={SITE_NAME} />}
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:creator" content="@iavaa__" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={desc} />
+    <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content={ogAlt} />
+    {ld.map((d) => <script type="application/ld+json" set:html={ldJson(d)} />)}
+    <ClientRouter />
+  </head>
+  <body class="flex min-h-dvh flex-col">
+    <a
+      href="#main"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-full focus:bg-key focus:px-4 focus:py-2 focus:text-backdrop-deep"
+      >{t("nav.skip")}</a
+    >
+    <Header locale={locale} />
+    <main id="main" class="flex-1">
+      <slot />
+    </main>
+    <Footer locale={locale} />
+    <script>
+      // Draw-in icons once they enter the viewport.
+      function observeIcons() {
+        const io = new IntersectionObserver(
+          (entries) => {
+            for (const e of entries) {
+              if (e.isIntersecting) {
+                e.target.classList.add("is-drawn");
+                io.unobserve(e.target);
+              }
+            }
+          },
+          { rootMargin: "0px 0px -10% 0px" },
+        );
+        for (const el of document.querySelectorAll(".icon-draw:not(.is-drawn)")) io.observe(el);
+      }
+      document.addEventListener("astro:page-load", observeIcons);
+
+      // A language picked in the switcher wins over the device language from now on.
+      document.addEventListener("click", (e) => {
+        const link = (e.target as Element | null)?.closest<HTMLAnchorElement>("a[data-lang-switch]");
+        const lang = link?.hreflang;
+        if (!lang) return;
+        try {
+          localStorage.setItem("iava:lang", lang);
+        } catch {
+          // Storage blocked: the choice lasts for this page only.
+        }
+      });
+    </script>
+  </body>
+</html>

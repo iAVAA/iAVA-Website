@@ -1,0 +1,176 @@
+# Builds the site inside Docker (same image as local development), then:
+#   - pull request into main:  lint, type-check, test and build only (nothing is published)
+#   - pull request merged:     the merge lands on main as a push; that push deploys to
+#                              GitHub Pages and publishes the nginx image to GHCR
+#   - direct push to main:     builds, but the "gate" job refuses to deploy it
+#
+# One-time setup in the repository settings:
+#   Settings > Pages > Build and deployment > Source: GitHub Actions
+#   Settings > Rules > Rulesets: protect main, require a pull request, block force pushes
+# Optional repository variables (Settings > Secrets and variables > Actions > Variables):
+#   SITE_URL   e.g. https://www.example.dev   (defaults to the Pages URL)
+#   BASE_PATH  e.g. /                         (defaults to the Pages base path)
+
+name: Build and deploy
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  IMAGE: ghcr.io/${{ github.repository_owner }}/iava-website
+
+jobs:
+  gate:
+    name: Came from a merged pull request?
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      merged_pr: ${{ steps.check.outputs.pr }}
+    steps:
+      - name: Look up the pull request behind this commit
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # GitHub links the merge commit to its PR a few seconds after the push, so retry.
+          for attempt in 1 2 3 4 5 6; do
+            pr=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" \
+              --jq '[.[] | select(.merged_at != null and .base.ref == "main")][0].number // empty')
+            if [ -n "$pr" ]; then
+              echo "pr=$pr" >> "$GITHUB_OUTPUT"
+              echo "Deploying the merge of pull request #$pr" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::notice::Direct push to main without a merged pull request: not deploying."
+          echo "No merged pull request for $GITHUB_SHA: build only, no deploy." >> "$GITHUB_STEP_SUMMARY"
+
+  build:
+    name: Lint, test and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      site_url: ${{ steps.urls.outputs.site_url }}
+      base_path: ${{ steps.urls.outputs.base_path }}
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+
+      - name: Read GitHub Pages settings
+        id: pages
+        if: github.event_name != 'pull_request'
+        uses: actions/configure-pages@v6
+
+      - name: Resolve site URL and base path
+        id: urls
+        env:
+          VAR_SITE_URL: ${{ vars.SITE_URL }}
+          VAR_BASE_PATH: ${{ vars.BASE_PATH }}
+          PAGES_ORIGIN: ${{ steps.pages.outputs.origin }}
+          PAGES_BASE: ${{ steps.pages.outputs.base_path }}
+        run: |
+          site="${VAR_SITE_URL:-${PAGES_ORIGIN:-https://${GITHUB_REPOSITORY_OWNER,,}.github.io}}"
+          base="${VAR_BASE_PATH:-${PAGES_BASE:-/${GITHUB_REPOSITORY#*/}}}"
+          echo "site_url=$site" >> "$GITHUB_OUTPUT"
+          echo "base_path=${base:-/}" >> "$GITHUB_OUTPUT"
+          echo "Building for $site${base}" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Lint, type-check, test and build (Docker)
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          target: dist
+          outputs: type=local,dest=dist
+          build-args: |
+            SITE_URL=${{ steps.urls.outputs.site_url }}
+            BASE_PATH=${{ steps.urls.outputs.base_path }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Upload Pages artifact
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  deploy:
+    name: Deploy to GitHub Pages
+    if: needs.gate.outputs.merged_pr != ''
+    needs: [gate, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v5
+
+  image:
+    name: Publish container image
+    if: needs.gate.outputs.merged_pr != ''
+    needs: [gate, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Image tags
+        id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ${{ env.IMAGE }}
+          tags: |
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=sha,format=short
+
+      - name: Build and push (served at the domain root)
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          target: prod
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          build-args: |
+            SITE_URL=${{ vars.SITE_URL || needs.build.outputs.site_url }}
+            BASE_PATH=/
+            SKIP_CHECKS=true
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

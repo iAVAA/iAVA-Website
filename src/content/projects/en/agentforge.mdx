@@ -1,0 +1,32 @@
+---
+title: AgentForge
+summary: A local multi-agent AI platform where a supervisor hands work to specialised agents.
+kinds: [ai, software]
+date: 2026-11-01
+tags: [Python, FastAPI, LangGraph, Docker, SSE]
+links: { repo: "https://github.com/iAVAA/MinervaLLM_Agents" }
+featured: true
+order: 1
+gallery:
+  - src: ../../../assets/work/agentforge/plot.webp
+    alt: "The Python agent plotting a damped sine wave from a plain request"
+  - src: ../../../assets/work/agentforge/sql.webp
+    alt: "The SQL agent listing the tables of a connected database"
+  - src: ../../../assets/work/agentforge/pandas.webp
+    alt: "The pandas agent charting revenue over time from an uploaded file"
+---
+
+AgentForge runs entirely on your machine. A **supervisor** agent reads the request and routes it to
+the worker that fits: one runs Python in a sandbox, one analyses tabular data, one turns natural
+language into SQL and queries a database.
+
+## How it works
+
+- The agent graph is built with **LangGraph**, so every hand-off between supervisor and workers is an explicit, inspectable edge.
+- A **FastAPI** backend streams each step to the browser with **Server-Sent Events**, so you watch the agents think instead of waiting on a spinner.
+- Every service runs in **Docker**, which keeps code execution isolated from the host.
+
+## What I learned
+
+Designing the supervisor prompt mattered more than any single worker. Clear tool contracts and
+small, typed outputs made routing reliable.

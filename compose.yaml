@@ -1,0 +1,48 @@
+# Develop and preview without Node on your machine.
+#   docker compose up dev          -> http://localhost:4321  (hot reload)
+#   docker compose up --build web  -> http://localhost:8080  (production build, nginx)
+#   docker compose run --rm tools pnpm test   (any pnpm command)
+
+name: iava-website
+
+x-node: &node
+  build:
+    context: .
+    target: dev
+  image: iava-website:dev
+  working_dir: /app
+  volumes:
+    - .:/app
+    # Keep Linux node_modules inside Docker; never mix with the host folder.
+    - node_modules:/app/node_modules
+  environment:
+    # File change events don't cross the Windows/macOS bind mount; poll instead.
+    CHOKIDAR_USEPOLLING: "true"
+    WATCHPACK_POLLING: "true"
+
+services:
+  dev:
+    <<: *node
+    ports:
+      - "4321:4321"
+    command: sh -c "pnpm install --frozen-lockfile && pnpm dev --host 0.0.0.0 --port 4321"
+
+  tools:
+    <<: *node
+    profiles: ["tools"]
+    command: pnpm --help
+
+  web:
+    build:
+      context: .
+      target: prod
+      args:
+        SITE_URL: ${SITE_URL:-http://localhost:8080}
+        BASE_PATH: ${BASE_PATH:-/}
+    image: iava-website:latest
+    ports:
+      - "8080:8080"
+    restart: unless-stopped
+
+volumes:
+  node_modules:

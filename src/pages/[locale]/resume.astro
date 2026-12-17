@@ -1,0 +1,225 @@
+---
+import { Image } from "astro:assets";
+import { getCollection } from "astro:content";
+import portrait from "@/assets/me/portrait-close.webp";
+import Icon from "@/components/ui/Icon.astro";
+import Timeline, { type TimelineItem } from "@/components/ui/Timeline.astro";
+import { formatMonth, getLocale, getTranslations, withBase } from "@/i18n/utils";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { byRecency } from "@/lib/content";
+import { localeStaticPaths } from "@/lib/paths";
+import { profile } from "@/lib/profile";
+
+export const getStaticPaths = localeStaticPaths;
+const locale = getLocale(Astro.params.locale);
+const t = getTranslations(locale);
+
+const experience: TimelineItem[] = (await getCollection("experience")).sort(byRecency).map((e) => ({
+  id: e.id,
+  title: e.data.role[locale],
+  org: typeof e.data.company === "string" ? e.data.company : e.data.company[locale],
+  orgUrl: e.data.companyUrl,
+  place: e.data.location?.[locale],
+  start: e.data.start,
+  end: e.data.end,
+  body: e.data.description[locale],
+  tags: e.data.tags,
+}));
+
+const education: TimelineItem[] = (await getCollection("education")).sort(byRecency).map((e) => ({
+  id: e.id,
+  title: e.data.degree[locale],
+  org: e.data.institution,
+  orgUrl: e.data.institutionUrl,
+  place: e.data.location[locale],
+  start: e.data.start,
+  end: e.data.end,
+  status: e.data.status?.[locale],
+  body: e.data.description?.[locale],
+  extra: [
+    e.data.grade ? `${t("resume.grade")}: ${e.data.grade}` : "",
+    e.data.courses.length
+      ? `${t("resume.coursework")}: ${e.data.courses.map((c) => c[locale]).join(", ")}`
+      : "",
+  ]
+    .filter(Boolean)
+    .join(". "),
+}));
+
+const inOrder =
+  <T extends { id: string }>(ids: string[]) =>
+  (a: T, b: T) =>
+    ids.indexOf(a.id) - ids.indexOf(b.id);
+const skills = (await getCollection("skills")).sort(
+  inOrder(["languages", "frameworks", "ai", "tools"]),
+);
+const languages = (await getCollection("languages")).sort(inOrder(["it", "en", "es"]));
+const certificates = (await getCollection("certificates")).sort((a, b) =>
+  b.data.date.localeCompare(a.data.date),
+);
+const sections = [
+  { id: "experience", label: t("resume.experience") },
+  { id: "education", label: t("resume.education") },
+  { id: "skills", label: t("resume.skills") },
+  { id: "languages", label: t("resume.languages") },
+  { id: "certificates", label: t("resume.certificates") },
+];
+---
+<BaseLayout locale={locale} title={t("resume.title")} description={t("resume.intro")}>
+  <header class="wrap grid items-end gap-10 pt-[calc(var(--header-h)+4rem)] md:grid-cols-[1fr_auto]">
+    <div>
+      <h1 class="display text-[clamp(3rem,9vw,7.5rem)]">{t("resume.title")}</h1>
+      <p class="lede mt-6">{t("resume.intro")}</p>
+      <a href={withBase(profile.resumePdf)} class="btn btn-key mt-8" download>
+        <Icon name="download" />
+        {t("resume.download")}
+      </a>
+    </div>
+    <Image
+      src={portrait}
+      alt="Salvatore Iavarone"
+      width={280}
+      densities={[1, 2]}
+      class="hidden size-56 rounded-full object-cover md:block"
+      style="mask-image: radial-gradient(closest-side, #000 58%, rgb(0 0 0 / 0.75) 72%, rgb(0 0 0 / 0.35) 86%, transparent);"
+    />
+  </header>
+
+  <div class="wrap mt-20 grid gap-12 lg:grid-cols-[12rem_1fr]">
+    <nav aria-label={t("resume.title")} class="hidden lg:block">
+      <ul class="resume-nav sticky top-[calc(var(--header-h)+2rem)] flex flex-col gap-1">
+        {
+          sections.map((s) => (
+            <li>
+              <a href={`#${s.id}`} class="block rounded-full px-4 py-2 text-sm text-dust hover:text-key" data-spy={s.id}>
+                {s.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="min-w-0">
+      <section id="experience" aria-labelledby="h-exp" class="scroll-mt-28">
+        <h2 id="h-exp" class="section-title">{t("resume.experience")}</h2>
+        <div class="mt-8"><Timeline items={experience} locale={locale} presentLabel={t("resume.present")} /></div>
+      </section>
+
+      <section id="education" aria-labelledby="h-edu" class="mt-24 scroll-mt-28">
+        <h2 id="h-edu" class="section-title">{t("resume.education")}</h2>
+        <div class="mt-8"><Timeline items={education} locale={locale} presentLabel={t("resume.present")} /></div>
+      </section>
+
+      <section id="skills" aria-labelledby="h-skills" class="mt-24 scroll-mt-28">
+        <h2 id="h-skills" class="section-title">{t("resume.skills")}</h2>
+        <div class="mt-8 grid gap-px overflow-hidden rounded-2xl bg-line sm:grid-cols-2">
+          {
+            skills.map((g) => (
+              <div class="bg-backdrop p-6 md:p-8">
+                <h3 class="text-sm text-dust">{g.data.label[locale]}</h3>
+                <ul class="mt-5 flex flex-wrap gap-2">
+                  {g.data.items.map((s) => (
+                    <li>
+                      <span class="skill inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 ring-1 ring-line">
+                        {s.icon && <Icon brand={s.icon} class="text-dust" />}
+                        {s.name}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))
+          }
+        </div>
+      </section>
+
+      <section id="languages" aria-labelledby="h-lang" class="mt-24 scroll-mt-28">
+        <h2 id="h-lang" class="section-title">{t("resume.languages")}</h2>
+        <ul class="mt-8 grid gap-6 sm:grid-cols-3">
+          {
+            languages.map((l) => (
+              <li class="border-t border-line pt-5">
+                <p class="text-2xl font-semibold [font-stretch:115%]">{l.data.name[locale]}</p>
+                <p class="mt-1 text-dust">
+                  {l.data.level[locale]}
+                  {l.data.cefr && <span class="condensed">, {l.data.cefr}</span>}
+                </p>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+
+      <section id="certificates" aria-labelledby="h-cert" class="mt-24 scroll-mt-28">
+        <h2 id="h-cert" class="section-title">{t("resume.certificates")}</h2>
+        <ul class="mt-8 border-b border-line">
+          {
+            certificates.map((c) => (
+              <li class="grid gap-x-10 gap-y-1 border-t border-line py-4 sm:grid-cols-[8rem_1fr_auto] sm:items-baseline">
+                <span class="condensed text-sm text-dust">{formatMonth(c.data.date, locale, "")}</span>
+                <span>
+                  <span class="font-medium">{c.data.name}</span>
+                  <span class="text-dust">, {c.data.issuer}</span>
+                </span>
+                {c.data.url ? (
+                  <a href={c.data.url} class="inline-flex items-center gap-1 text-sm text-dust hover:text-key" target="_blank" rel="noopener">
+                    {t("resume.verify")}
+                    <Icon name="arrow-up-right" />
+                  </a>
+                ) : (
+                  <span />
+                )}
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .skill {
+    transition:
+      background-color 0.3s,
+      box-shadow 0.3s;
+  }
+  .skill:hover {
+    background: rgb(241 236 230 / 0.06);
+    box-shadow: inset 0 0 0 1px var(--color-silver);
+  }
+  .skill:hover :global(.icon) {
+    color: var(--color-key);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .skill:hover :global(.icon-brand svg) {
+      animation: nudge 0.6s var(--ease-out-expo);
+    }
+  }
+  .resume-nav a[aria-current="true"] {
+    background: var(--color-backdrop-lift);
+    color: var(--color-key);
+  }
+</style>
+
+<script>
+  function spy() {
+    const links = document.querySelectorAll<HTMLAnchorElement>("[data-spy]");
+    if (!links.length) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (!e.isIntersecting) continue;
+          for (const l of links) l.setAttribute("aria-current", String(l.dataset.spy === e.target.id));
+        }
+      },
+      { rootMargin: "-30% 0px -60% 0px" },
+    );
+    for (const l of links) {
+      const s = document.getElementById(l.dataset.spy ?? "");
+      if (s) io.observe(s);
+    }
+  }
+  document.addEventListener("astro:page-load", spy);
+</script>

@@ -1,0 +1,66 @@
+---
+import Icon from "@/components/ui/Icon.astro";
+import type { Locale } from "@/i18n/ui";
+import { formatMonth } from "@/i18n/utils";
+
+export interface TimelineItem {
+  id: string;
+  title: string;
+  org: string;
+  orgUrl?: string | undefined;
+  place?: string | undefined;
+  start: string;
+  end: string | null;
+  body?: string | undefined;
+  extra?: string | undefined;
+  status?: string | undefined;
+  tags?: string[];
+}
+
+interface Props {
+  items: TimelineItem[];
+  locale: Locale;
+  presentLabel: string;
+}
+const { items, locale, presentLabel } = Astro.props;
+---
+<ol class="timeline">
+  {
+    items.map((it) => (
+      <li class="tl-item grid gap-x-10 gap-y-2 border-t border-line py-8 md:grid-cols-[11rem_1fr]">
+        <p class="condensed flex items-center gap-2 self-start text-sm text-dust md:pt-2">
+          {it.end === null && <span class="live-dot" aria-hidden="true" />}
+          <span>
+            {formatMonth(it.start, locale, presentLabel)} – {formatMonth(it.end, locale, presentLabel)}
+          </span>
+        </p>
+        <div>
+          <h3 class="text-xl leading-tight font-semibold [font-stretch:112%] md:text-2xl">{it.title}</h3>
+          {it.status && (
+            <p class="mt-2 inline-block rounded-full px-3 py-1 text-sm text-key ring-1 ring-silver/50">{it.status}</p>
+          )}
+          <p class="mt-1 text-dust">
+            {it.orgUrl ? (
+              <a href={it.orgUrl} class="inline-flex items-center gap-1 hover:text-key" target="_blank" rel="noopener">
+                {it.org}
+                <Icon name="arrow-up-right" class="text-sm" />
+              </a>
+            ) : (
+              it.org
+            )}
+            {it.place && <span>, {it.place}</span>}
+          </p>
+          {it.body && <p class="mt-4 max-w-2xl leading-relaxed">{it.body}</p>}
+          {it.extra && <p class="mt-3 max-w-2xl text-sm text-dust">{it.extra}</p>}
+          {it.tags && it.tags.length > 0 && (
+            <ul class="mt-4 flex flex-wrap gap-2">
+              {it.tags.map((t) => (
+                <li class="rounded-full px-3 py-1 text-sm text-dust ring-1 ring-line">{t}</li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </li>
+    ))
+  }
+</ol>

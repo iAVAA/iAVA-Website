@@ -1,0 +1,27 @@
+---
+import { locales } from "@/i18n/ui";
+import { getTranslations, localizedPath } from "@/i18n/utils";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+---
+<BaseLayout locale="en" title="404" noindex>
+  <section class="wrap grid min-h-[80vh] content-center pt-[var(--header-h)]">
+    <p class="display text-[clamp(6rem,24vw,20rem)] text-backdrop-lift" aria-hidden="true">404</p>
+    <div class="grid gap-12 md:grid-cols-3">
+      {
+        locales.map((l, i) => {
+          const t = getTranslations(l);
+          const Heading = i === 0 ? "h1" : "h2";
+          return (
+            <div lang={l}>
+              <Heading class="text-2xl font-bold [font-stretch:120%] md:text-3xl">{t("404.title")}</Heading>
+              <p class="mt-3 text-dust">{t("404.body")}</p>
+              <a href={localizedPath(l)} class={`btn ${i === 0 ? "btn-key" : "btn-ghost"} mt-6`}>
+                {t("404.home")}
+              </a>
+            </div>
+          );
+        })
+      }
+    </div>
+  </section>
+</BaseLayout>

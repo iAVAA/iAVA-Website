@@ -1,0 +1,16 @@
+node_modules
+dist
+.astro
+.git
+.github
+.idea
+.vscode
+playwright-report
+test-results
+*.log
+.env
+.env.*
+Dockerfile
+compose.yaml
+.dockerignore
+*.md
