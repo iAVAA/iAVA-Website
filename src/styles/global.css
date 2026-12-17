@@ -486,6 +486,50 @@
     box-shadow: 0 0 0.6rem var(--color-tally);
     vertical-align: 0.05em;
   }
+  .pp-hud.pp-resumed {
+    animation: none;
+  }
+  .pp-level {
+    color: var(--color-dust);
+  }
+  .pp-lives {
+    display: inline-flex;
+    gap: 0.25rem;
+  }
+  .pp-lives i {
+    width: 0.55rem;
+    height: 0.55rem;
+    background: var(--color-key);
+    clip-path: polygon(0 20%, 25% 0, 50% 20%, 75% 0, 100% 20%, 100% 50%, 50% 100%, 0 50%);
+  }
+  .pp-lives i.lost {
+    background: var(--color-line);
+  }
+  .pp-toast {
+    position: fixed;
+    z-index: 46;
+    left: 50%;
+    bottom: calc(max(1rem, env(safe-area-inset-bottom)) + 3.5rem);
+    translate: -50% 0;
+    max-width: min(30rem, calc(100vw - 2rem));
+    padding: 0.45rem 1rem;
+    border-radius: 999px;
+    background: var(--color-key);
+    color: var(--color-backdrop-deep);
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-align: center;
+    opacity: 0;
+    transform: translateY(0.5rem);
+    transition:
+      opacity 0.3s,
+      transform 0.5s var(--ease-out-expo);
+    pointer-events: none;
+  }
+  .pp-toast.is-on {
+    opacity: 1;
+    transform: none;
+  }
   .pp-time {
     font-variant-numeric: tabular-nums;
     color: var(--color-dust);
@@ -508,6 +552,12 @@
   @media (max-width: 899px) {
     .pp-hint {
       display: none;
+    }
+    .pp-hud {
+      gap: 0.75rem;
+    }
+    .pp-toast {
+      bottom: calc(10.5rem + env(safe-area-inset-bottom));
     }
   }
   .pp-pad {

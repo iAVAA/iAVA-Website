@@ -1,3 +1,15 @@
+import { navigate } from "astro:transitions/client";
+import {
+  type Carry,
+  commitsFor,
+  exitSpot,
+  fellOff,
+  levelIndex,
+  pickCommits,
+  type Rect,
+  START_LIVES,
+  touches,
+} from "@/lib/game/levels";
 import {
   type Coin,
   collect,
@@ -12,9 +24,10 @@ import {
 import { COLORS, PX, SPRITE } from "./sprite";
 
 /**
- * A tiny platformer played on top of the real home page. Letters of the name, headings,
- * buttons, cards and project rows are the platforms; the page reacts when you land on it
- * or bump it from below. Collect every commit to win.
+ * A tiny platformer played on top of the real site. Letters of the name, headings, buttons,
+ * cards and list rows are the platforms; the page reacts when you land on it or bump it from
+ * below. Every page is a level: collect its commits, then take the exit door at the bottom to
+ * move on to the next page. Falling off the bottom of the page costs a life.
  */
 
 export interface Labels {
@@ -29,20 +42,48 @@ export interface Labels {
   right: string;
   jump: string;
   down: string;
+  level: string;
+  lives: string;
+  door: string;
+  dead: string;
+  overTitle: string;
+  overBody: string;
+  retry: string;
   hintTouch?: string;
 }
 
 const PLATFORM_SELECTORS = [
   ".hero-name .ch",
-  "#main .btn",
+  "#main h1:not(.hero-name)",
   "#main h2",
+  "#main h3",
+  "#main .btn",
   "#main [data-platform]",
   ".project-row",
+  "#main li",
   "footer .footer-mail",
   "footer li a",
 ];
 
-const BEST_KEY = "iava:best:platformer-ms";
+const BEST_KEY = "iava:best:run-ms";
+const CARRY_KEY = "iava:pp:carry";
+
+interface Commit extends Coin {
+  host: HTMLElement;
+  fx: number;
+  lift: number;
+}
+
+function saveCarry(c: Omit<Carry, "at">) {
+  try {
+    sessionStorage.setItem(CARRY_KEY, JSON.stringify({ ...c, at: Date.now() }));
+  } catch {
+    // Storage blocked: the next page simply won't resume the run.
+  }
+}
+
+const fill = (text: string, vars: Record<string, string | number>) =>
+  text.replace(/\{(\w+)\}/g, (m, k: string) => String(vars[k] ?? m));
 
 interface Particle {
   x: number;
@@ -82,8 +123,11 @@ export function stop() {
   running?.();
 }
 
-export function start(labels: Labels) {
+export function start(labels: Labels, levels: string[], carry: Carry | null = null) {
   if (running) return;
+  const total = Math.max(1, levels.length);
+  const level = carry?.level ?? Math.max(0, levelIndex(location.pathname, levels));
+  let lives = carry?.lives ?? START_LIVES;
   const doc = document.documentElement;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const coarse = matchMedia("(pointer: coarse)").matches;
@@ -97,7 +141,13 @@ export function start(labels: Labels) {
 
   const hud = document.createElement("div");
   hud.className = "pp-hud";
-  hud.innerHTML = `<span class="pp-count" role="status"></span><span class="pp-time"></span><span class="pp-hint"></span><button type="button" class="pp-quit">Esc</button>`;
+  if (carry) hud.classList.add("pp-resumed");
+  hud.innerHTML = `<span class="pp-level"></span><span class="pp-lives"></span><span class="pp-count" role="status"></span><span class="pp-time"></span><span class="pp-hint"></span><button type="button" class="pp-quit">Esc</button>`;
+  (hud.querySelector(".pp-level") as HTMLElement).textContent = fill(labels.level, {
+    n: level + 1,
+    total,
+  });
+  const livesEl = hud.querySelector(".pp-lives") as HTMLElement;
   const countEl = hud.querySelector(".pp-count") as HTMLElement;
   const timeEl = hud.querySelector(".pp-time") as HTMLElement;
   (hud.querySelector(".pp-hint") as HTMLElement).textContent = labels.hint;
@@ -115,13 +165,37 @@ export function start(labels: Labels) {
   win.className = "pp-win";
   win.hidden = true;
 
-  document.body.append(canvas, hud, win);
+  const toast = document.createElement("p");
+  toast.className = "pp-toast";
+  toast.setAttribute("aria-live", "polite");
+  let toastTimer = 0;
+  function say(text: string) {
+    toast.textContent = text;
+    toast.classList.remove("is-on");
+    void toast.offsetWidth;
+    toast.classList.add("is-on");
+    window.clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(() => toast.classList.remove("is-on"), 3200);
+  }
+
+  function renderLives() {
+    livesEl.setAttribute("aria-label", `${labels.lives}: ${lives}`);
+    livesEl.innerHTML = Array.from(
+      { length: START_LIVES },
+      (_, i) => `<i aria-hidden="true"${i < lives ? "" : ' class="lost"'}></i>`,
+    ).join("");
+  }
+  renderLives();
+
+  document.body.append(canvas, hud, toast, win);
   if (coarse) document.body.append(pad);
   doc.classList.add("pp-playing");
 
   // ---------- world from the page ----------
   let elements: HTMLElement[] = [];
-  let world: World = { width: 0, floor: 0, platforms: [] };
+  // No floor: the bottom of the page is a drop.
+  let world: World = { width: 0, floor: Number.POSITIVE_INFINITY, platforms: [] };
+  let door: Rect | null = null;
 
   function scan() {
     const seen = new Set<HTMLElement>();
@@ -135,46 +209,74 @@ export function start(labels: Labels) {
     }
     const sy = window.scrollY;
     const platforms: Platform[] = [];
+    const range = document.createRange();
     elements.forEach((el, id) => {
-      const r = el.getBoundingClientRect();
+      // Headings are full-width blocks: stand on the words, not on the empty space beside them.
+      if (/^H[1-3]$/.test(el.tagName)) range.selectNodeContents(el);
+      const r = /^H[1-3]$/.test(el.tagName)
+        ? range.getBoundingClientRect()
+        : el.getBoundingClientRect();
       if (r.width < 8 || r.height < 4) return;
       if (getComputedStyle(el).visibility === "hidden") return;
       // Glyph boxes have room above the letters; trim so feet touch the type.
       const inset = el.classList.contains("ch") ? r.height * 0.16 : 0;
       platforms.push({ id, x: r.left, y: r.top + sy + inset, w: r.width });
     });
-    world = { width: doc.clientWidth, floor: doc.scrollHeight - 2, platforms };
+    world = { width: doc.clientWidth, floor: Number.POSITIVE_INFINITY, platforms };
+    door = exitSpot(platforms);
+    positionCoins();
+  }
+
+  // ---------- commits: more on every level, spread over the whole page ----------
+  let coins: Commit[] = [];
+  function positionCoins() {
+    const sy = window.scrollY;
+    for (const c of coins) {
+      const r = c.host.getBoundingClientRect();
+      const plat = world.platforms.find((p) => elements[p.id] === c.host);
+      if (plat) {
+        c.x = plat.x + plat.w * c.fx;
+        c.y = plat.y - c.lift;
+        continue;
+      }
+      const inset = c.host.classList.contains("ch") ? r.height * 0.16 : 0;
+      c.x = r.left + r.width * c.fx;
+      c.y = r.top + sy + inset - c.lift;
+    }
+  }
+  function placeCoins() {
+    coins = [];
+    for (const pick of pickCommits(world.platforms, commitsFor(level), 101 + level * 7919)) {
+      const host = elements[pick.id];
+      if (!host) continue;
+      coins.push({
+        id: coins.length,
+        x: 0,
+        y: 0,
+        taken: false,
+        host,
+        fx: pick.fx,
+        lift: pick.lift,
+      });
+    }
+    positionCoins();
   }
   scan();
-
-  // ---------- coins ("commits") hovering over marked elements ----------
-  const coinHosts = [...document.querySelectorAll<HTMLElement>("[data-coin]")];
-  let coins: Coin[] = [];
-  function placeCoins(keepTaken: boolean) {
-    const sy = window.scrollY;
-    coins = coinHosts.map((el, id) => {
-      const r = el.getBoundingClientRect();
-      const fx = Number(el.dataset.coin) || 0.5;
-      return {
-        id,
-        x: r.left + r.width * fx,
-        y: r.top + sy - 42,
-        taken: keepTaken ? (coins[id]?.taken ?? false) : false,
-      };
-    });
-  }
-  placeCoins(false);
+  placeCoins();
 
   // ---------- player ----------
   function spawn(): Player {
-    const first = document.querySelector<HTMLElement>(".hero-name .ch");
+    const first =
+      document.querySelector<HTMLElement>(".hero-name .ch") ??
+      document.querySelector<HTMLElement>("#main h1");
     const r = first?.getBoundingClientRect();
     return createPlayer((r?.left ?? 80) + 4, (r?.top ?? 200) + window.scrollY - 120);
   }
   let player = spawn();
   let particles: Particle[] = [];
-  let startTime = performance.now();
+  let startTime = performance.now() - (carry?.elapsed ?? 0);
   let finished = false;
+  let doorOpen = false;
   let walkClock = 0;
   let anim = 0;
 
@@ -257,7 +359,6 @@ export function start(labels: Labels) {
     canvas.height = Math.round(innerHeight * dpr);
     ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
     scan();
-    placeCoins(true);
   }
   resize();
   window.addEventListener("resize", resize);
@@ -294,9 +395,8 @@ export function start(labels: Labels) {
         if (!c) continue;
         c.taken = true;
         burst(c.x, c.y, "#ff5a3c", 18, 260);
-        const host = coinHosts[id];
-        if (host && !reduced) {
-          host.animate([{ translate: "0 0" }, { translate: "0 -6px" }, { translate: "0 0" }], {
+        if (!reduced) {
+          c.host.animate([{ translate: "0 0" }, { translate: "0 -6px" }, { translate: "0 0" }], {
             duration: 400,
             easing: "cubic-bezier(.16,1,.3,1)",
           });
@@ -305,7 +405,13 @@ export function start(labels: Labels) {
       const got = coins.filter((c) => c.taken).length;
       countEl.textContent = `${got} / ${coins.length} ${labels.commits}`;
       timeEl.textContent = formatTime(now - startTime);
-      if (coins.length > 0 && got === coins.length) finish(now - startTime);
+      if (!doorOpen && got === coins.length) {
+        doorOpen = true;
+        say(labels.door);
+        if (door) burst(door.x + door.w / 2, door.y + door.h / 2, "#ff5a3c", 24, 220);
+      }
+      if (doorOpen && door && touches(player, door)) exit(now - startTime);
+      else if (fellOff(player, doc.scrollHeight)) die();
       walkClock += Math.abs(player.vx) * dt;
 
       // Camera: keep the player around the middle of the screen.
@@ -329,6 +435,8 @@ export function start(labels: Labels) {
     if (!ctx) return;
     const sy = window.scrollY;
     ctx.clearRect(0, 0, innerWidth, innerHeight);
+
+    if (door) drawDoor(door.x, door.y - sy, now);
 
     for (const c of coins) {
       if (c.taken) continue;
@@ -378,21 +486,113 @@ export function start(labels: Labels) {
     });
   }
 
-  function finish(ms: number) {
+  function drawDoor(x: number, y: number, now: number) {
+    if (!ctx || y < -80 || y > innerHeight + 20) return;
+    const { w, h } = door ?? { w: 36, h: 54 };
+    ctx.save();
+    if (doorOpen) {
+      ctx.shadowColor = "rgba(255,90,60,.8)";
+      ctx.shadowBlur = 18 + Math.sin(now / 220) * 6;
+    }
+    ctx.fillStyle = "#c8cdd3";
+    ctx.fillRect(x, y, w, h);
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = doorOpen ? "#f1ece6" : "#2b2422";
+    ctx.fillRect(x + PX * 2, y + PX * 2, w - PX * 4, h - PX * 2);
+    if (doorOpen) {
+      // A chevron pointing in: the way on.
+      ctx.fillStyle = "#ff5a3c";
+      const cx = x + w / 2 - PX;
+      const cy = y + h / 2;
+      for (let i = 0; i < 4; i++) {
+        ctx.fillRect(cx - PX * 2 + i * PX, cy - PX * 4 + i * PX, PX, PX);
+        ctx.fillRect(cx - PX * 2 + i * PX, cy + PX * 2 - i * PX, PX, PX);
+      }
+    } else {
+      // Padlock.
+      ctx.fillStyle = "#c8cdd3";
+      const lx = x + w / 2 - PX * 2;
+      const ly = y + h / 2 - PX;
+      ctx.fillRect(lx, ly, PX * 4, PX * 3);
+      ctx.fillRect(lx, ly - PX * 2, PX, PX * 2);
+      ctx.fillRect(lx + PX * 3, ly - PX * 2, PX, PX * 2);
+      ctx.fillRect(lx, ly - PX * 3, PX * 4, PX);
+    }
+    ctx.restore();
+  }
+
+  function die() {
+    lives -= 1;
+    renderLives();
+    burst(player.x + player.w / 2, doc.scrollHeight - 10, "#ff5a3c", 22, 320);
+    if (!reduced) {
+      livesEl.animate([{ translate: "0 0" }, { translate: "0 -4px" }, { translate: "0 0" }], {
+        duration: 300,
+      });
+    }
+    if (lives <= 0) {
+      gameOver();
+      return;
+    }
+    say(labels.dead);
+    player = spawn();
+  }
+
+  /** Walk through the door: carry the run over to the next page, or win on the last one. */
+  function exit(ms: number) {
     finished = true;
-    const best = saveBestMs(ms);
+    keys.left = keys.right = keys.down = keys.jump = false;
+    const next = levels[level + 1];
+    if (!next) {
+      showCard(
+        labels.winTitle,
+        fill(labels.winBody, { time: formatTime(ms), total }),
+        `${labels.best} ${formatTime(saveBestMs(ms))}`,
+        labels.again,
+      );
+      return;
+    }
+    saveCarry({ level: level + 1, lives, elapsed: ms });
+    navigate(next);
+  }
+
+  function gameOver() {
+    finished = true;
+    showCard(labels.overTitle, fill(labels.overBody, { n: level + 1 }), "", labels.retry);
+  }
+
+  function showCard(title: string, body: string, note: string, action: string) {
     win.hidden = false;
-    win.innerHTML = `<div class="pp-card" role="dialog" aria-modal="false" aria-labelledby="pp-title"><p class="pp-title" id="pp-title">${labels.winTitle}</p><p>${labels.winBody.replace("{time}", formatTime(ms))}</p><p class="pp-best">${labels.best} ${formatTime(best)}</p><div class="pp-actions"><button type="button" class="btn btn-key" data-a="again">${labels.again}</button><button type="button" class="btn btn-ghost" data-a="quit">${labels.quit}</button></div></div>`;
+    win.innerHTML = `<div class="pp-card" role="dialog" aria-modal="false" aria-labelledby="pp-title"><p class="pp-title" id="pp-title"></p><p class="pp-body"></p>${note ? '<p class="pp-best"></p>' : ""}<div class="pp-actions"><button type="button" class="btn btn-key" data-a="again"></button><button type="button" class="btn btn-ghost" data-a="quit"></button></div></div>`;
+    const set = (sel: string, text: string) => {
+      const el = win.querySelector(sel);
+      if (el) el.textContent = text;
+    };
+    set(".pp-title", title);
+    set(".pp-body", body);
+    set(".pp-best", note);
+    set('[data-a="again"]', action);
+    set('[data-a="quit"]', labels.quit);
     const again = win.querySelector('[data-a="again"]') as HTMLButtonElement;
     again.onclick = restart;
     (win.querySelector('[data-a="quit"]') as HTMLButtonElement).onclick = () => cleanup();
     again.focus({ preventScroll: true });
   }
 
+  /** A new run always starts from the first level, with full lives. */
   function restart() {
+    const first = levels[0];
+    if (level !== 0 && first) {
+      saveCarry({ level: 0, lives: START_LIVES, elapsed: 0 });
+      navigate(first);
+      return;
+    }
     win.hidden = true;
     finished = false;
-    placeCoins(false);
+    doorOpen = false;
+    lives = START_LIVES;
+    renderLives();
+    placeCoins();
     player = spawn();
     startTime = performance.now();
   }
@@ -404,8 +604,10 @@ export function start(labels: Labels) {
     window.removeEventListener("keyup", onKey);
     window.removeEventListener("resize", resize);
     document.removeEventListener("astro:before-swap", cleanup);
+    window.clearTimeout(toastTimer);
     canvas.remove();
     hud.remove();
+    toast.remove();
     pad.remove();
     win.remove();
     doc.classList.remove("pp-playing");
