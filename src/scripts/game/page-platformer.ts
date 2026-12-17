@@ -229,7 +229,14 @@ export function start(labels: Labels, levels: string[], carry: Carry | null = nu
     const sy = window.scrollY;
     const platforms: Platform[] = [];
     const range = document.createRange();
+    const before = new Map(world.platforms.map((p) => [p.id, p]));
     elements.forEach((el, id) => {
+      // Mid-bounce (landed on, bumped, a commit taken): keep where it rests, not where it is now.
+      const resting = before.get(id);
+      if (resting && el.getAnimations().some((a) => a.playState === "running")) {
+        platforms.push(resting);
+        return;
+      }
       // Headings are full-width blocks: stand on the words, not on the empty space beside them.
       if (/^H[1-3]$/.test(el.tagName)) range.selectNodeContents(el);
       const r = /^H[1-3]$/.test(el.tagName)
