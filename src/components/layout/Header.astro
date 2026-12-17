@@ -15,6 +15,8 @@ const items = [
   { href: localizedPath(locale, "/playground"), label: t("nav.playground") },
   { href: localizedPath(locale, "/contact"), label: t("nav.contact") },
 ];
+/** Levels of the platformer, in nav order: home first, then every section. */
+const playLevels = [localizedPath(locale), ...items.map((i) => i.href)];
 ---
 <header
   class="site-header fixed inset-x-0 top-0 z-40 transition-[background-color,backdrop-filter] duration-500"
@@ -76,6 +78,7 @@ const items = [
       href={`${localizedPath(locale)}#play`}
       class="play-btn"
       data-play-page
+      data-levels={JSON.stringify(playLevels)}
       data-labels={JSON.stringify({
         commits: t("game.commits"),
         hint: t("game.hint"),
@@ -89,6 +92,13 @@ const items = [
         right: t("game.right"),
         jump: t("game.jump"),
         down: t("game.down"),
+        level: t("game.level"),
+        lives: t("game.lives"),
+        door: t("game.door"),
+        dead: t("game.dead"),
+        overTitle: t("game.over.title"),
+        overBody: t("game.over.body"),
+        retry: t("game.retry"),
       })}
     >
       <Icon name="gamepad-2" />
@@ -364,19 +374,48 @@ const items = [
     }, { once: true });
   }
 
-  async function startGame(btn: HTMLElement) {
+  const CARRY_KEY = "iava:pp:carry";
+
+  async function startGame(btn: HTMLElement, resume = false) {
     const labels = JSON.parse(btn.dataset.labels ?? "{}");
+    const levels = JSON.parse(btn.dataset.levels ?? "[]") as string[];
     if (matchMedia("(pointer: coarse)").matches) labels.hint = labels.hintTouch;
-    const game = await import("@/scripts/game/page-platformer");
+    const [game, rules] = await Promise.all([
+      import("@/scripts/game/page-platformer"),
+      import("@/lib/game/levels"),
+    ]);
+    let carry = null;
+    if (resume) {
+      try {
+        carry = rules.parseCarry(sessionStorage.getItem(CARRY_KEY), Date.now());
+        sessionStorage.removeItem(CARRY_KEY);
+      } catch {
+        // Storage blocked: start a fresh run instead.
+      }
+      if (!carry || carry.level !== rules.levelIndex(location.pathname, levels)) return;
+    }
     btn.blur();
-    game.start(labels);
+    game.start(labels, levels, carry);
   }
 
-  /** On the home page the button starts the game; elsewhere it links to home#play. */
+  /**
+   * The button starts the game on home and links to home#play elsewhere. A run that walked
+   * through an exit door carries on by itself on the next page.
+   */
   function setupPlay() {
     const btn = document.querySelector<HTMLAnchorElement>("[data-play-page]");
-    const onHome = !!document.querySelector(".hero-name");
-    if (!btn || !onHome) return;
+    if (!btn) return;
+    let pending = false;
+    try {
+      pending = sessionStorage.getItem(CARRY_KEY) !== null;
+    } catch {
+      // No storage, no carried run.
+    }
+    if (pending) {
+      startGame(btn, true);
+      return;
+    }
+    if (!document.querySelector(".hero-name")) return;
     btn.onclick = (e) => {
       e.preventDefault();
       startGame(btn);
