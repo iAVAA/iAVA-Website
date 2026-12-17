@@ -2,6 +2,7 @@
 import Icon from "@/components/astro/Icon.astro";
 import Hero from "@/components/home/Hero.astro";
 import NowStrip from "@/components/home/NowStrip.astro";
+import Playground from "@/components/home/Playground.astro";
 import HeroGrayMatter from "@/components/three/gray-matter/HeroGrayMatter";
 import ProjectRow from "@/components/work/ProjectRow.astro";
 import { getLocale, getTranslations, localizedPath } from "@/i18n/utils";
@@ -38,4 +39,6 @@ const featured = (await getProjects(locale)).filter((p) => p.data.featured);
       {featured.map((p) => <ProjectRow project={p} locale={locale} />)}
     </ul>
   </section>
+
+  <Playground locale={locale} />
 </BaseLayout>

@@ -64,6 +64,16 @@
           }
         }
       }
+    },
+    {
+      "includes": ["src/components/games/StackGame.tsx"],
+      "linter": {
+        "rules": {
+          "suspicious": {
+            "noArrayIndexKey": "off"
+          }
+        }
+      }
     }
   ]
 }
