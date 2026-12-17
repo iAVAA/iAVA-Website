@@ -1,0 +1,125 @@
+---
+import Icon from "@/components/astro/Icon.astro";
+import { getLocale, getTranslations } from "@/i18n/utils";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { localeStaticPaths } from "@/lib/paths";
+import { profile } from "@/lib/profile";
+
+export const getStaticPaths = localeStaticPaths;
+const locale = getLocale(Astro.params.locale);
+const t = getTranslations(locale);
+---
+<BaseLayout locale={locale} title={t("contact.title")} description={t("contact.intro")}>
+  <section class="wrap pt-[calc(var(--header-h)+4rem)]">
+    <h1 class="display text-[clamp(3rem,9vw,7.5rem)]">{t("contact.title")}</h1>
+    <p class="lede mt-6">{t("contact.intro")}</p>
+  </section>
+
+  <section class="wrap mt-16" aria-labelledby="mail-h">
+    <h2 id="mail-h" class="text-sm text-dust">{t("contact.email")}</h2>
+    <div class="mt-4 flex flex-wrap items-center gap-x-6 gap-y-4">
+      <a href={`mailto:${profile.email}`} class="mail display text-[clamp(1.5rem,5vw,4.25rem)] break-words">
+        {profile.email}
+      </a>
+      <button
+        type="button"
+        class="copy btn btn-ghost"
+        data-email={profile.email}
+        data-copied={t("contact.copied")}
+        data-label={t("contact.copy")}
+      >
+        <span class="copy-icons relative inline-grid size-[1.15em]">
+          <Icon name="copy" class="i-copy" />
+          <Icon name="check" class="i-check" />
+        </span>
+        <span class="copy-label" aria-live="polite">{t("contact.copy")}</span>
+      </button>
+    </div>
+  </section>
+
+  <section class="wrap mt-24" aria-labelledby="else-h">
+    <h2 id="else-h" class="text-sm text-dust">{t("contact.elsewhere")}</h2>
+    <ul class="mt-4 border-b border-line">
+      {
+        profile.links.map((l) => (
+          <li class="border-t border-line">
+            <a href={l.href} class="social group flex items-center justify-between gap-6 py-6" target="_blank" rel="me noopener">
+              <span class="flex items-center gap-5">
+                <Icon brand={l.id} class="text-2xl text-dust group-hover:text-key" />
+                <span class="social-name text-2xl font-semibold md:text-4xl">{l.label}</span>
+              </span>
+              <span class="flex items-center gap-3 text-dust">
+                <span class="hidden sm:inline">@{l.handle}</span>
+                <Icon name="arrow-up-right" />
+              </span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="mt-10 flex items-center gap-3 text-dust">
+      <Icon name="map-pin" draw />
+      {t("contact.location")}
+    </p>
+  </section>
+</BaseLayout>
+
+<style>
+  .mail {
+    font-stretch: 100%;
+    transition:
+      font-stretch 0.8s var(--ease-out-expo),
+      color 0.3s;
+  }
+  .mail:hover {
+    font-stretch: 125%;
+    color: var(--color-silver);
+  }
+  .social-name {
+    font-stretch: 100%;
+    transition: font-stretch 0.7s var(--ease-out-expo);
+  }
+  .social:hover .social-name {
+    font-stretch: 125%;
+  }
+  .copy-icons :global(.icon) {
+    grid-area: 1 / 1;
+    transition:
+      transform 0.5s var(--ease-out-expo),
+      opacity 0.3s;
+  }
+  .copy-icons :global(.i-check) {
+    opacity: 0;
+    transform: scale(0.4) rotate(-30deg);
+  }
+  .copy[data-done] .copy-icons :global(.i-copy) {
+    opacity: 0;
+    transform: scale(0.4) rotate(30deg);
+  }
+  .copy[data-done] .copy-icons :global(.i-check) {
+    opacity: 1;
+    transform: none;
+  }
+</style>
+
+<script>
+  function setupCopy() {
+    for (const btn of document.querySelectorAll<HTMLButtonElement>("button.copy")) {
+      const label = btn.querySelector(".copy-label");
+      btn.onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(btn.dataset.email ?? "");
+        } catch {
+          return;
+        }
+        btn.toggleAttribute("data-done", true);
+        if (label) label.textContent = btn.dataset.copied ?? "";
+        setTimeout(() => {
+          btn.removeAttribute("data-done");
+          if (label) label.textContent = btn.dataset.label ?? "";
+        }, 2000);
+      };
+    }
+  }
+  document.addEventListener("astro:page-load", setupCopy);
+</script>
