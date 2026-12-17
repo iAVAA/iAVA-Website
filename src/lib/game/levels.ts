@@ -2,8 +2,8 @@ import type { Platform, Player } from "./platformer";
 
 /**
  * Level rules for "Play the page": every page of the site is a level, played in nav order.
- * Each level hides more commits than the last; the exit door at the bottom of the page opens
- * once they are all collected. Pure functions only, so the rules stay testable.
+ * Each level hides more commits than the last; once they are all collected an exit door opens
+ * close to the player. Pure functions only, so the rules stay testable.
  */
 
 export const START_LIVES = 3;
@@ -89,13 +89,48 @@ export interface Rect {
 
 export const DOOR = { w: 36, h: 54 };
 
-/** The exit sits on the lowest platform of the page, at its right end. */
-export function exitSpot(platforms: readonly Platform[]): Rect | null {
-  let low: Platform | null = null;
-  for (const p of platforms) if (!low || p.y > low.y || (p.y === low.y && p.x > low.x)) low = p;
-  if (!low) return null;
-  const x = low.w >= DOOR.w + 8 ? low.x + low.w - DOOR.w - 4 : low.x + (low.w - DOOR.w) / 2;
-  return { x, y: low.y - DOOR.h, w: DOOR.w, h: DOOR.h };
+export interface DoorPick {
+  /** Platform id the door stands on. */
+  id: number;
+  /** Left edge of the door along the platform, 0..1. */
+  fx: number;
+}
+
+/**
+ * Where the exit appears once every commit is in: on a platform in view, about `reach` px
+ * from the player, preferring level ground or a short climb over a big jump up.
+ */
+export function exitNear(
+  platforms: readonly Platform[],
+  player: Pick<Player, "x" | "y" | "w" | "h">,
+  view: { top: number; bottom: number },
+  reach = 300,
+): DoorPick | null {
+  const px = player.x + player.w / 2;
+  const feet = player.y + player.h;
+  const fits = platforms.filter((p) => p.w >= DOOR.w + 8);
+  const inView = fits.filter((p) => p.y - DOOR.h >= view.top + 24 && p.y <= view.bottom - 24);
+  let best: { pick: DoorPick; score: number } | null = null;
+  for (const p of inView.length > 0 ? inView : fits) {
+    const lo = p.x + 4;
+    const hi = p.x + p.w - DOOR.w - 4;
+    // Try the spot `reach` away on each side, clamped onto the platform.
+    for (const side of [1, -1]) {
+      const left = Math.min(hi, Math.max(lo, px + side * reach - DOOR.w / 2));
+      const dx = left + DOOR.w / 2 - px;
+      const dy = p.y - feet;
+      const dist = Math.hypot(dx, dy);
+      const score =
+        Math.abs(dist - reach) + (dy < -140 ? (-140 - dy) * 2 : 0) + (dist < 120 ? 400 : 0);
+      if (!best || score < best.score) best = { pick: { id: p.id, fx: (left - p.x) / p.w }, score };
+    }
+  }
+  return best?.pick ?? null;
+}
+
+/** The door's box for a pick, given where its platform is now. */
+export function doorRect(pick: DoorPick, platform: Platform): Rect {
+  return { x: platform.x + pick.fx * platform.w, y: platform.y - DOOR.h, w: DOOR.w, h: DOOR.h };
 }
 
 export function touches(p: Pick<Player, "x" | "y" | "w" | "h">, r: Rect): boolean {

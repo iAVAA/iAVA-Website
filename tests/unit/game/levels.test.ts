@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   commitsFor,
-  DOOR,
-  exitSpot,
+  doorRect,
+  exitNear,
   fellOff,
   LIFT_HIGH,
   LIFT_LOW,
@@ -68,11 +68,27 @@ describe("levels", () => {
     expect(pickCommits([{ id: 0, x: 0, y: 500, w: 10 }], 4, 1)).toHaveLength(0);
   });
 
-  it("puts the exit on the lowest platform, at its right end", () => {
-    const door = exitSpot(page);
-    const low = page[39] as Platform;
-    expect(door).toEqual({ x: low.x + low.w - DOOR.w - 4, y: low.y - DOOR.h, ...DOOR });
-    expect(exitSpot([])).toBeNull();
+  it("opens the exit on a platform in view, a short walk from the player", () => {
+    const player = { x: 400, y: 449, w: 33, h: 51 };
+    const pick = exitNear(page, player, { top: 0, bottom: 900 });
+    expect(pick).not.toBeNull();
+    const plat = page.find((p) => p.id === pick?.id) as Platform;
+    const door = doorRect(pick as NonNullable<typeof pick>, plat);
+    expect(door.y + door.h).toBeLessThanOrEqual(900);
+    expect(door.y).toBeGreaterThanOrEqual(0);
+    expect(door.x).toBeGreaterThanOrEqual(plat.x);
+    expect(door.x + door.w).toBeLessThanOrEqual(plat.x + plat.w);
+    const d = Math.hypot(door.x + door.w / 2 - 416.5, plat.y - 500);
+    expect(d).toBeGreaterThan(120);
+    expect(d).toBeLessThan(520);
+  });
+
+  it("prefers level ground over a tall climb", () => {
+    const player = { x: 100, y: 449, w: 33, h: 51 };
+    const flat: Platform = { id: 1, x: 0, y: 500, w: 900 };
+    const high: Platform = { id: 2, x: 300, y: 200, w: 200 };
+    expect(exitNear([flat, high], player, { top: 0, bottom: 900 })?.id).toBe(1);
+    expect(exitNear([], player, { top: 0, bottom: 900 })).toBeNull();
   });
 
   it("detects touching the door and falling off the page", () => {
