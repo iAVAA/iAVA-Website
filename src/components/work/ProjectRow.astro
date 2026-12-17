@@ -13,8 +13,10 @@ const { project, locale } = Astro.props;
 const t = getTranslations(locale);
 const slug = projectSlug(project);
 const { title, summary, kinds, date, ongoing, tags, cover, coverAlt } = project.data;
+// Where the home-page game hangs this row's commit, spread so rows don't stack in one column.
+const coinAt = String(0.15 + ([...slug].reduce((a, c) => a + c.charCodeAt(0), 0) % 7) * 0.1);
 ---
-<li class="project-row group relative border-t border-line" data-kinds={kinds.join(" ")}>
+<li class="project-row group relative border-t border-line" data-kinds={kinds.join(" ")} data-coin={coinAt}>
   <a
     href={localizedPath(locale, `/work/${slug}`)}
     class="grid gap-x-8 gap-y-3 py-7 md:grid-cols-[5rem_1fr_minmax(0,22rem)] md:items-baseline md:py-9"

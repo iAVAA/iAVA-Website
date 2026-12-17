@@ -14,7 +14,7 @@ const year = new Date().getFullYear();
 <footer class="mt-32 border-t border-line bg-backdrop-deep">
   <div class="wrap grid gap-12 py-16 md:grid-cols-[1fr_auto]">
     <div>
-      <a href={`mailto:${profile.email}`} class="footer-mail display block text-[clamp(1.4rem,4.4vw,3.5rem)] break-words">
+      <a href={`mailto:${profile.email}`} data-coin="0.8" class="footer-mail display block text-[clamp(1.4rem,4.4vw,3.5rem)] break-words">
         {profile.email}
       </a>
       <p class="mt-6 max-w-md text-sm text-dust">{t("footer.built")}</p>
