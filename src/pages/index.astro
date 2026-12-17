@@ -3,6 +3,7 @@ import { withBase } from "@/i18n/utils";
 
 const en = withBase("/en/");
 const it = withBase("/it/");
+const es = withBase("/es/");
 ---
 <!doctype html>
 <html lang="en">
@@ -13,15 +14,15 @@ const it = withBase("/it/");
     <meta name="robots" content="noindex" />
     <link rel="canonical" href={en} />
     <meta http-equiv="refresh" content={`0; url=${en}`} />
-    <script is:inline define:vars={{ en, it }}>
+    <script is:inline define:vars={{ en, it, es }}>
       const lang = (navigator.languages?.[0] ?? navigator.language ?? "en").toLowerCase();
-      location.replace(lang.startsWith("it") ? it : en);
+      location.replace(lang.startsWith("it") ? it : lang.startsWith("es") ? es : en);
     </script>
     <style>
       body { background: #2b2422; color: #f1ece6; font-family: system-ui, sans-serif; }
     </style>
   </head>
   <body>
-    <p><a href={en}>English</a> · <a href={it}>Italiano</a></p>
+    <p><a href={en}>English</a> | <a href={it}>Italiano</a> | <a href={es}>Español</a></p>
   </body>
 </html>

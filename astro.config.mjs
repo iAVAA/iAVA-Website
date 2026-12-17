@@ -17,14 +17,14 @@ export default defineConfig({
   trailingSlash: "always",
   build: { format: "directory" },
   i18n: {
-    locales: ["en", "it"],
+    locales: ["en", "it", "es"],
     defaultLocale: "en",
     routing: { prefixDefaultLocale: true, redirectToDefaultLocale: false },
   },
   integrations: [
     mdx(),
     sitemap({
-      i18n: { defaultLocale: "en", locales: { en: "en", it: "it" } },
+      i18n: { defaultLocale: "en", locales: { en: "en", it: "it", es: "es" } },
     }),
   ],
   vite: {

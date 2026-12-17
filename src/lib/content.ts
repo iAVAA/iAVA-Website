@@ -1,5 +1,5 @@
 import { type CollectionEntry, getCollection } from "astro:content";
-import type { Locale } from "@/i18n/ui";
+import { type Locale, locales } from "@/i18n/ui";
 
 export type Project = CollectionEntry<"projects">;
 
@@ -18,7 +18,7 @@ export async function getProjects(locale: Locale): Promise<Project[]> {
   return all.filter((p) => p.id.startsWith(`${locale}/`)).sort(sortProjects);
 }
 
-/** Fails the build when a project exists in only one language. */
+/** Fails the build when a project is missing in any language. */
 function assertPaired(all: Project[]) {
   const by = new Map<string, Set<string>>();
   for (const p of all) {
@@ -26,7 +26,9 @@ function assertPaired(all: Project[]) {
     const slug = projectSlug(p);
     by.set(slug, (by.get(slug) ?? new Set()).add(loc ?? ""));
   }
-  const missing = [...by].filter(([, l]) => l.size < 2).map(([s, l]) => `${s} (only ${[...l]})`);
+  const missing = [...by]
+    .filter(([, l]) => l.size < locales.length)
+    .map(([s, l]) => `${s} (only ${[...l]})`);
   if (missing.length) throw new Error(`Projects missing a translation: ${missing.join(", ")}`);
 }
 

@@ -1,10 +1,10 @@
 ---
 import { ClientRouter } from "astro:transitions";
+import archivoWdth from "@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url";
 import Footer from "@/components/layout/Footer.astro";
 import Header from "@/components/layout/Header.astro";
-import type { Locale } from "@/i18n/ui";
-import { getTranslations, otherLocale, switchLocalePath, withBase } from "@/i18n/utils";
-import archivoWdth from "@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url";
+import { type Locale, localeNames, locales } from "@/i18n/ui";
+import { getTranslations, switchLocalePath, withBase } from "@/i18n/utils";
 import "@/styles/global.css";
 
 interface Props {
@@ -19,8 +19,10 @@ const t = getTranslations(locale);
 const pageTitle = title ? `${title} | Salvatore Iavarone` : t("meta.title");
 const desc = description ?? t("meta.description");
 const canonical = new URL(Astro.url.pathname, Astro.site);
-const alt = otherLocale(locale);
-const altHref = new URL(switchLocalePath(Astro.url.pathname, alt), Astro.site);
+const alternates = locales.map((l) => ({
+  locale: l,
+  href: new URL(switchLocalePath(Astro.url.pathname, l), Astro.site),
+}));
 ---
 <!doctype html>
 <html lang={locale}>
@@ -31,8 +33,7 @@ const altHref = new URL(switchLocalePath(Astro.url.pathname, alt), Astro.site);
     <meta name="description" content={desc} />
     <meta name="theme-color" content="#2b2422" />
     <link rel="canonical" href={canonical} />
-    <link rel="alternate" hreflang={locale} href={canonical} />
-    <link rel="alternate" hreflang={alt} href={altHref} />
+    {alternates.map((a) => <link rel="alternate" hreflang={a.locale} href={a.href} />)}
     <link rel="preload" href={archivoWdth} as="font" type="font/woff2" crossorigin />
     <link rel="icon" href={withBase("/favicon.svg")} type="image/svg+xml" />
     <link rel="sitemap" href={withBase("/sitemap-index.xml")} />
@@ -40,7 +41,7 @@ const altHref = new URL(switchLocalePath(Astro.url.pathname, alt), Astro.site);
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={desc} />
     <meta property="og:url" content={canonical} />
-    <meta property="og:locale" content={locale === "it" ? "it_IT" : "en_GB"} />
+    <meta property="og:locale" content={localeNames[locale].og} />
     <meta property="og:image" content={new URL(withBase("/og.jpg"), Astro.site)} />
     <meta name="twitter:card" content="summary_large_image" />
     <ClientRouter />

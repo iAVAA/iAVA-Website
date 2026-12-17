@@ -1,4 +1,4 @@
-import { defaultLocale, type Locale, locales, type UIKey, ui } from "./ui";
+import { defaultLocale, type Locale, localeNames, locales, type UIKey, ui } from "./ui";
 
 export function isLocale(value: string | undefined): value is Locale {
   return locales.includes(value as Locale);
@@ -10,10 +10,6 @@ export function getLocale(currentLocale: string | undefined): Locale {
 
 export function getTranslations(locale: Locale) {
   return (key: UIKey) => ui[locale][key];
-}
-
-export function otherLocale(locale: Locale): Locale {
-  return locale === "en" ? "it" : "en";
 }
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");
@@ -34,7 +30,7 @@ export function localizedPath(locale: Locale, path = "/"): string {
 /** Same page in the other language. Pathname must include the base. */
 export function switchLocalePath(pathname: string, to: Locale): string {
   const rest = pathname.slice(base.length);
-  const swapped = rest.replace(/^\/(en|it)(?=\/|$)/, `/${to}`);
+  const swapped = rest.replace(new RegExp(`^/(${locales.join("|")})(?=/|$)`), `/${to}`);
   return `${base}${swapped === rest ? `/${to}/` : swapped}`;
 }
 
@@ -42,7 +38,7 @@ export function formatMonth(value: string | null, locale: Locale, presentLabel: 
   if (!value) return presentLabel;
   const [y, m] = value.split("-").map(Number);
   if (!m) return String(y);
-  return new Intl.DateTimeFormat(locale === "it" ? "it-IT" : "en-GB", {
+  return new Intl.DateTimeFormat(localeNames[locale].intl, {
     month: "short",
     year: "numeric",
   }).format(new Date(Date.UTC(y ?? 2000, m - 1, 1)));
