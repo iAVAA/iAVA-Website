@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-const pages = ["", "work/", "work/agentforge/", "resume/", "lab/", "contact/"];
+const pages = ["", "work/", "work/agentforge/", "resume/", "contact/"];
 
 for (const locale of ["en", "it"]) {
   for (const path of pages) {
@@ -38,4 +38,13 @@ test("the home page turns into a platformer and back", async ({ page }) => {
   await expect(page.locator(".pp-canvas")).toHaveCount(0);
   await expect(page.locator("html")).not.toHaveClass(/pp-playing/);
   expect(errors).toEqual([]);
+});
+
+test("the header Play button on another page opens the game on home", async ({ page }) => {
+  await page.goto("/en/resume/");
+  await page.locator("[data-play-page]").click();
+  await expect(page).toHaveURL(/\/en\/$/);
+  await expect(page.locator(".pp-canvas")).toHaveCount(1);
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".pp-canvas")).toHaveCount(0);
 });
