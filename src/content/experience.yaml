@@ -23,7 +23,7 @@
   tags: [Python, LangGraph, FastAPI, LLM agents]
 - id: photography
   role: { en: Photography assistant, it: Assistente fotografo }
-  company: Freelance
+  company: { en: Photography studio, it: Studio fotografico }
   location: { en: Rome and Aprilia, it: Roma e Aprilia }
   start: "2021"
   end: "2026"

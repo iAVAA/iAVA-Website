@@ -14,7 +14,7 @@ const studies = (await getCollection("education")).filter((e) => e.data.end === 
 const items = [
   ...jobs.sort(byRecency).map((j) => ({
     what: j.data.role[locale],
-    where: j.data.company,
+    where: typeof j.data.company === "string" ? j.data.company : j.data.company[locale],
     since: j.data.start,
   })),
   ...studies.map((s) => ({

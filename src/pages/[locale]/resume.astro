@@ -17,7 +17,7 @@ const t = getTranslations(locale);
 const experience: TimelineItem[] = (await getCollection("experience")).sort(byRecency).map((e) => ({
   id: e.id,
   title: e.data.role[locale],
-  org: e.data.company,
+  org: typeof e.data.company === "string" ? e.data.company : e.data.company[locale],
   orgUrl: e.data.companyUrl,
   place: e.data.location?.[locale],
   start: e.data.start,

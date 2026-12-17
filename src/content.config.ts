@@ -49,7 +49,7 @@ const experience = defineCollection({
   loader: file("src/content/experience.yaml"),
   schema: z.object({
     role: localized,
-    company: z.string(),
+    company: z.union([z.string(), localized]),
     companyUrl: z.url().optional(),
     location: localized.optional(),
     start: yearMonth,
