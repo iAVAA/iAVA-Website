@@ -1,23 +1,30 @@
-import SceneShell from "../shared/SceneShell";
-import GrayMatterScene from "./GrayMatter";
+import { type ComponentType, lazy, Suspense, useEffect, useState } from "react";
 
-export default function HeroGrayMatter({ label, hint }: { label: string; hint: string }) {
+type SceneProps = { label: string; hint: string };
+
+/**
+ * Loads three.js and the hero scene only after the page is idle and only on large screens,
+ * so it never competes with the portrait and headline for the first paint.
+ */
+export default function HeroGrayMatter(props: SceneProps) {
+  const [Scene, setScene] = useState<ComponentType<SceneProps> | null>(null);
+
+  useEffect(() => {
+    if (!window.matchMedia("(min-width: 1024px)").matches) return;
+    const load = () => setScene(() => lazy(() => import("./HeroGrayMatterScene")));
+    const idle = window.requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 600));
+    const id = idle(load);
+    return () => {
+      if (window.cancelIdleCallback) window.cancelIdleCallback(id as number);
+    };
+  }, []);
+
+  if (!Scene) return null;
   return (
-    <div className="relative h-full w-full">
-      <SceneShell
-        label={label}
-        fallback={null}
-        className="h-full w-full"
-        camera={{ position: [0, 0, 6], fov: 35 }}
-        style={{ touchAction: "pan-y" }}
-      >
-        <group position={[-0.75, -0.85, 0]}>
-          <GrayMatterScene scale={0.58} />
-        </group>
-      </SceneShell>
-      <p className="gm-hint pointer-events-none absolute bottom-[7%] left-[26%] hidden text-sm text-dust lg:block">
-        {hint}
-      </p>
-    </div>
+    <Suspense fallback={null}>
+      <div className="gm-fade h-full w-full">
+        <Scene {...props} />
+      </div>
+    </Suspense>
   );
 }
