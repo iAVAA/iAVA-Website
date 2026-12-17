@@ -3,7 +3,7 @@ import { locales } from "@/i18n/ui";
 import { getTranslations, localizedPath } from "@/i18n/utils";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 ---
-<BaseLayout locale="en" title="404">
+<BaseLayout locale="en" title="404" noindex>
   <section class="wrap grid min-h-[80vh] content-center pt-[var(--header-h)]">
     <p class="display text-[clamp(6rem,24vw,20rem)] text-backdrop-lift" aria-hidden="true">404</p>
     <div class="grid gap-12 md:grid-cols-3">

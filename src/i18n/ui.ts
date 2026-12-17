@@ -13,10 +13,13 @@ export const localeNames: Record<
 export const defaultLocale: Locale = "en";
 
 const en = {
-  "meta.title": "Salvatore Iavarone, software engineer",
+  "meta.title": "iava",
+  "meta.role": "Software engineer",
   "meta.description":
-    "Portfolio of Salvatore Iavarone (iAVA): AI and software engineering at Sapienza, real-time 3D with three.js, and a home page you can play.",
+    "Salvatore Iavarone (iava), software engineer in Rome: AI agents, drones and real-time 3D. Projects, resume and interactive experiments.",
   "nav.home": "Home",
+  "meta.ogAlt":
+    "Salvatore Iavarone in a dark suit and silver tie in a photo studio, next to the word iava",
   "nav.work": "Work",
   "nav.playground": "Playground",
   "playground.title": "Playground",
@@ -114,10 +117,13 @@ const en = {
 export type UIKey = keyof typeof en;
 
 const it: Record<UIKey, string> = {
-  "meta.title": "Salvatore Iavarone, ingegnere del software",
+  "meta.title": "iava",
+  "meta.role": "Ingegnere del software",
   "meta.description":
-    "Portfolio di Salvatore Iavarone (iAVA): intelligenza artificiale e ingegneria del software alla Sapienza, 3D in tempo reale con three.js e una home page su cui si può giocare.",
+    "Salvatore Iavarone (iava), ingegnere del software a Roma: agenti AI, droni e 3D in tempo reale. Progetti, curriculum ed esperimenti interattivi.",
   "nav.home": "Home",
+  "meta.ogAlt":
+    "Salvatore Iavarone in abito scuro e cravatta argento in uno studio fotografico, accanto alla scritta iava",
   "nav.work": "Progetti",
   "nav.playground": "Playground",
   "playground.title": "Playground",
@@ -214,10 +220,13 @@ const it: Record<UIKey, string> = {
 };
 
 const es: Record<UIKey, string> = {
-  "meta.title": "Salvatore Iavarone, ingeniero de software",
+  "meta.title": "iava",
+  "meta.role": "Ingeniero de software",
   "meta.description":
-    "Portfolio de Salvatore Iavarone (iAVA): inteligencia artificial e ingeniería de software en la Sapienza, 3D en tiempo real con three.js y una página de inicio en la que se puede jugar.",
+    "Salvatore Iavarone (iava), ingeniero de software en Roma: agentes de IA, drones y 3D en tiempo real. Proyectos, currículum y experimentos interactivos.",
   "nav.home": "Inicio",
+  "meta.ogAlt":
+    "Salvatore Iavarone con traje oscuro y corbata plateada en un estudio fotográfico, junto a la palabra iava",
   "nav.work": "Proyectos",
   "nav.playground": "Playground",
   "playground.title": "Playground",

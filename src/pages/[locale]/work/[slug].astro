@@ -6,6 +6,7 @@ import type { Locale } from "@/i18n/ui";
 import { getLocale, getTranslations, localizedPath } from "@/i18n/utils";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import { type Project, projectSlug, sortProjects } from "@/lib/content";
+import { projectLd } from "@/lib/seo";
 
 export async function getStaticPaths() {
   const all = (await getCollection("projects")).sort(sortProjects);
@@ -35,9 +36,28 @@ const linkIcons: Record<string, { brand?: string; name?: string }> = {
   youtube: { brand: "youtube" },
   marketplace: { name: "arrow-up-right" },
 };
+const site = Astro.site ?? new URL("https://iavaa.github.io");
+const ld = projectLd({
+  name: d.title,
+  description: d.summary,
+  url: new URL(Astro.url.pathname, site).href,
+  inLanguage: locale,
+  datePublished: d.date,
+  keywords: d.tags,
+  codeRepository: d.links.repo,
+  image: d.cover ? new URL(d.cover.src, site).href : undefined,
+  authorUrl: new URL(import.meta.env.BASE_URL, site).href,
+});
 const links = Object.entries(d.links).filter(([, v]) => v) as [string, string][];
 ---
-<BaseLayout locale={locale} title={d.title} description={d.summary}>
+<BaseLayout
+  locale={locale}
+  title={d.title}
+  description={d.summary}
+  type="article"
+  parents={[{ name: t("nav.work"), path: localizedPath(locale, "/work") }]}
+  jsonLd={[ld]}
+>
   <article>
     <header class="wrap pt-[calc(var(--header-h)+3rem)]">
       <a href={localizedPath(locale, "/work")} class="inline-flex items-center gap-2 text-sm text-dust hover:text-key">

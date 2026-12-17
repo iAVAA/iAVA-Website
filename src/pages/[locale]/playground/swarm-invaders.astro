@@ -2,7 +2,7 @@
 import PlaygroundStage from "@/components/playground/PlaygroundStage.astro";
 import Icon from "@/components/ui/Icon.astro";
 import { pgStrings } from "@/i18n/playground/swarm-invaders";
-import { getLocale } from "@/i18n/utils";
+import { getLocale, getTranslations, localizedPath } from "@/i18n/utils";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import { localeStaticPaths } from "@/lib/paths";
 
@@ -22,7 +22,12 @@ const shapes: Record<(typeof legend)[number], string> = {
   splitter: '<circle cx="-0.36" r="0.6" /><circle cx="0.36" r="0.6" />',
 };
 ---
-<BaseLayout locale={locale} title={s.title} description={s.intro}>
+<BaseLayout
+  locale={locale}
+  title={s.title}
+  description={s.intro}
+  parents={[{ name: getTranslations(locale)("playground.title"), path: localizedPath(locale, "/playground") }]}
+>
   <PlaygroundStage locale={locale} title={s.title} intro={s.intro} techniques={[...s.techniques]}>
     <Fragment slot="controls">
       <button type="button" class="btn btn-ghost si-pause" data-si="pause" aria-pressed="false" disabled>

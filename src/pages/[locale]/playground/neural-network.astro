@@ -2,7 +2,7 @@
 import PlaygroundStage from "@/components/playground/PlaygroundStage.astro";
 import Icon from "@/components/ui/Icon.astro";
 import { pgStrings } from "@/i18n/playground/neural-network";
-import { getLocale } from "@/i18n/utils";
+import { getLocale, getTranslations, localizedPath } from "@/i18n/utils";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import { localeStaticPaths } from "@/lib/paths";
 
@@ -16,7 +16,12 @@ const regRates = ["0.0001", "0.001", "0.003", "0.01", "0.03", "0.1"];
 const activations = ["tanh", "relu", "sigmoid", "linear"] as const;
 const regs = ["none", "l1", "l2"] as const;
 ---
-<BaseLayout locale={locale} title={s.title} description={s.intro}>
+<BaseLayout
+  locale={locale}
+  title={s.title}
+  description={s.intro}
+  parents={[{ name: getTranslations(locale)("playground.title"), path: localizedPath(locale, "/playground") }]}
+>
   <PlaygroundStage locale={locale} title={s.title} intro={s.intro} techniques={[...s.techniques]}>
     <Fragment slot="controls">
       <div class="nn-transport flex flex-wrap items-center gap-3">
