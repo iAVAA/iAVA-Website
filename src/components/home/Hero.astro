@@ -19,7 +19,7 @@ const lines = ["Salvatore", "Iavarone"];
     <div class="portrait pointer-events-none relative mx-auto -mb-[22vw] h-[62svh] w-[min(100%,28rem)] overflow-hidden sm:-mb-24 lg:absolute lg:right-[4%] lg:bottom-0 lg:mb-0 lg:h-auto lg:w-[min(42vw,38rem)] lg:overflow-visible">
       <Image
         src={portrait}
-        alt="Salvatore Iavarone in a dark suit and silver tie, standing in a photo studio"
+        alt={t("hero.alt")}
         widths={[480, 720, 1024]}
         sizes="(min-width: 1024px) 42vw, 92vw"
         loading="eager"
@@ -73,17 +73,25 @@ const lines = ["Salvatore", "Iavarone"];
   .portrait {
     z-index: 0;
     /* Feather the photo into the backdrop it was shot on. */
+    /*
+      The photo's backdrop darkens towards its corners, so a short fade leaves a visible ring.
+      Fade early and slowly instead, with eased stops so there is no edge to spot, and reach
+      zero before the box ends on every side.
+    */
+    --feather:
+      #000 0%, rgb(0 0 0 / 0.97) 30%, rgb(0 0 0 / 0.86) 44%, rgb(0 0 0 / 0.66) 56%,
+      rgb(0 0 0 / 0.42) 67%, rgb(0 0 0 / 0.22) 78%, rgb(0 0 0 / 0.08) 89%, transparent 100%;
     mask-image:
-      radial-gradient(70% 62% at 50% 40%, #000 52%, transparent 78%),
-      linear-gradient(#000 70%, transparent);
+      radial-gradient(50% 50% at 50% 40%, var(--feather)),
+      linear-gradient(#000 55%, rgb(0 0 0 / 0.6) 75%, rgb(0 0 0 / 0.2) 88%, transparent 98%);
     mask-composite: intersect;
-    opacity: 0.92;
+    opacity: 0.94;
   }
   @media (max-width: 1023px) {
     .portrait {
       mask-image:
-        radial-gradient(75% 60% at 50% 38%, #000 50%, transparent 85%),
-        linear-gradient(#000 55%, transparent 96%);
+        radial-gradient(50% 52% at 50% 40%, var(--feather)),
+        linear-gradient(#000 50%, rgb(0 0 0 / 0.55) 72%, rgb(0 0 0 / 0.15) 88%, transparent 98%);
       mask-composite: intersect;
     }
   }

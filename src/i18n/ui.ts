@@ -19,7 +19,7 @@ const en = {
     "Salvatore Iavarone (iava), software engineer in Rome: AI agents, drones and real-time 3D. Projects, resume and interactive experiments.",
   "nav.home": "Home",
   "meta.ogAlt":
-    "Salvatore Iavarone in a dark suit and silver tie in a photo studio, next to the word iava",
+    "Salvatore Iavarone in a dark suit and silver tie against a warm grey backdrop, next to the word iava",
   "nav.work": "Work",
   "nav.playground": "Playground",
   "playground.title": "Playground",
@@ -48,6 +48,8 @@ const en = {
   "lang.label": "Language",
   "now.since": "since",
   "hero.kicker": "iAVA",
+  "hero.alt":
+    "Salvatore Iavarone in a dark suit and silver tie, standing against a warm grey backdrop",
   "hero.role": "Software engineer working on AI agents, drones and real-time 3D.",
   "hero.now": "M.Sc. student in Computer Science and AI at Sapienza, Rome.",
   "hero.cta.work": "See my work",
@@ -123,7 +125,7 @@ const it: Record<UIKey, string> = {
     "Salvatore Iavarone (iava), ingegnere del software a Roma: agenti AI, droni e 3D in tempo reale. Progetti, curriculum ed esperimenti interattivi.",
   "nav.home": "Home",
   "meta.ogAlt":
-    "Salvatore Iavarone in abito scuro e cravatta argento in uno studio fotografico, accanto alla scritta iava",
+    "Salvatore Iavarone in abito scuro e cravatta argento su uno sfondo grigio caldo, accanto alla scritta iava",
   "nav.work": "Progetti",
   "nav.playground": "Playground",
   "playground.title": "Playground",
@@ -151,6 +153,8 @@ const it: Record<UIKey, string> = {
   "lang.label": "Lingua",
   "now.since": "dal",
   "hero.kicker": "iAVA",
+  "hero.alt":
+    "Salvatore Iavarone in abito scuro e cravatta argento, in piedi davanti a uno sfondo grigio caldo",
   "hero.role": "Ingegnere del software: agenti AI, droni e 3D in tempo reale.",
   "hero.now": "Studente magistrale in Computer Science e AI alla Sapienza, Roma.",
   "hero.cta.work": "Guarda i progetti",
@@ -226,7 +230,7 @@ const es: Record<UIKey, string> = {
     "Salvatore Iavarone (iava), ingeniero de software en Roma: agentes de IA, drones y 3D en tiempo real. Proyectos, currículum y experimentos interactivos.",
   "nav.home": "Inicio",
   "meta.ogAlt":
-    "Salvatore Iavarone con traje oscuro y corbata plateada en un estudio fotográfico, junto a la palabra iava",
+    "Salvatore Iavarone con traje oscuro y corbata plateada sobre un fondo gris cálido, junto a la palabra iava",
   "nav.work": "Proyectos",
   "nav.playground": "Playground",
   "playground.title": "Playground",
@@ -255,6 +259,8 @@ const es: Record<UIKey, string> = {
   "lang.label": "Idioma",
   "now.since": "desde",
   "hero.kicker": "iAVA",
+  "hero.alt":
+    "Salvatore Iavarone con traje oscuro y corbata plateada, de pie ante un fondo gris cálido",
   "hero.role": "Ingeniero de software: agentes de IA, drones y 3D en tiempo real.",
   "hero.now": "Estudiante de máster en Computer Science e IA en la Sapienza, Roma.",
   "hero.cta.work": "Ver mis proyectos",
