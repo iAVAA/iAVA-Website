@@ -432,18 +432,6 @@
   }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .gm-fade {
-    animation: gm-in 1.6s var(--ease-out-expo) both;
-  }
-}
-@keyframes gm-in {
-  from {
-    opacity: 0;
-    transform: scale(0.92);
-  }
-}
-
 /* ---------- "Play the page" platformer ---------- */
 @layer components {
   html.pp-playing {

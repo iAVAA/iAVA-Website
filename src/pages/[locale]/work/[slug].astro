@@ -66,7 +66,7 @@ const links = Object.entries(d.links).filter(([, v]) => v) as [string, string][]
       </dl>
 
       {
-        (links.length > 0 || d.scene || d.private) && (
+        (links.length > 0 || d.private) && (
           <div class="mt-8 flex flex-wrap gap-3">
             {links.map(([k, href]) => (
               <a href={href} class="btn btn-ghost" target="_blank" rel="noopener">
@@ -74,12 +74,6 @@ const links = Object.entries(d.links).filter(([, v]) => v) as [string, string][]
                 {linkLabels[k] ?? k}
               </a>
             ))}
-            {d.scene && (
-              <a href={`${localizedPath(locale, "/lab")}#${d.scene}`} class="btn btn-key">
-                <Icon name="box" />
-                {t("work.scene")}
-              </a>
-            )}
             {d.private && <p class="self-center text-sm text-dust">{t("work.private")}</p>}
           </div>
         )

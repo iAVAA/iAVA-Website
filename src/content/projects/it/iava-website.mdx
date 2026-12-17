@@ -1,19 +1,18 @@
 ---
 title: Questo sito
-summary: La seconda versione del mio portfolio, rifatta da zero con Astro, React e three.js.
+summary: La seconda versione del mio portfolio, rifatta da zero con Astro e three.js.
 kinds: [web, 3d]
 date: 2026-12-01
-tags: [Astro, React, three.js, React Three Fiber, Tailwind CSS, TypeScript]
+tags: [Astro, three.js, WebGL, Tailwind CSS, TypeScript]
 links: { repo: "https://github.com/iAVAA/iAVA-Website" }
 order: 6
-scene: gray-matter
 ---
 
 La prima versione era un template jQuery con ogni pagina duplicata a mano in due lingue. La
 seconda è un sito statico **Astro**: le pagine arrivano come semplice HTML e solo le parti
-interattive caricano JavaScript, come isole **React**.
+interattive caricano JavaScript, come piccoli moduli TypeScript.
 
 - I contenuti (progetti, esperienze, formazione) stanno in collezioni tipizzate, scritte una volta e validate in fase di build.
 - Italiano e inglese partono dalla stessa fonte, e una traduzione mancante fa fallire il controllo dei tipi.
-- Le scene 3D si caricano solo quando ci arrivi scorrendo, così il curriculum resta veloce.
+- Il ritratto nella home diventa decine di migliaia di particelle da spostare col cursore, disegnate con uno shader WebGL quando la pagina è libera.
 - La home è anche un platform: lettere, pulsanti e righe dei progetti sono il livello, e il codice del gioco si carica solo quando premi play.

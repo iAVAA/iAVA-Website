@@ -30,7 +30,6 @@ const projects = defineCollection({
         .default({}),
       featured: z.boolean().default(false),
       order: z.number().default(100),
-      scene: z.enum(["gray-matter", "pathfinding", "particles"]).optional(),
       private: z.boolean().default(false),
     }),
 });
