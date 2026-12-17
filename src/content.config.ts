@@ -59,6 +59,8 @@ const education = defineCollection({
     start: yearMonth,
     end: yearMonth.nullable(),
     grade: z.string().optional(),
+    /** Where the owner is in a degree still under way, e.g. "First year". */
+    status: localized.optional(),
     description: localized.optional(),
     courses: z.array(localized).default([]),
   }),

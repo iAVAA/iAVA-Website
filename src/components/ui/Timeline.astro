@@ -13,6 +13,7 @@ export interface TimelineItem {
   end: string | null;
   body?: string | undefined;
   extra?: string | undefined;
+  status?: string | undefined;
   tags?: string[];
 }
 
@@ -35,6 +36,9 @@ const { items, locale, presentLabel } = Astro.props;
         </p>
         <div>
           <h3 class="text-xl leading-tight font-semibold [font-stretch:112%] md:text-2xl">{it.title}</h3>
+          {it.status && (
+            <p class="mt-2 inline-block rounded-full px-3 py-1 text-sm text-key ring-1 ring-silver/50">{it.status}</p>
+          )}
           <p class="mt-1 text-dust">
             {it.orgUrl ? (
               <a href={it.orgUrl} class="inline-flex items-center gap-1 hover:text-key" target="_blank" rel="noopener">

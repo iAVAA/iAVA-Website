@@ -34,6 +34,7 @@ const education: TimelineItem[] = (await getCollection("education")).sort(byRece
   place: e.data.location[locale],
   start: e.data.start,
   end: e.data.end,
+  status: e.data.status?.[locale],
   body: e.data.description?.[locale],
   extra: [
     e.data.grade ? `${t("resume.grade")}: ${e.data.grade}` : "",
