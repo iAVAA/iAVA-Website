@@ -45,9 +45,13 @@ export interface CommitPick {
 export const LIFT_LOW = 42;
 export const LIFT_HIGH = 118;
 
+/** Wide platforms are split into slots this wide, so long rows can hold several commits. */
+export const SLOT = 140;
+
 /**
- * Spread `count` commits over the page: platforms are sorted top to bottom and split into
- * equal buckets, one commit per bucket, so they cover the whole page instead of clumping.
+ * Spread `count` commits over the page: platforms are cut into slots, sorted top to bottom
+ * and split into equal buckets, one commit per bucket, so they cover the whole page instead
+ * of clumping. High commits (that need a jump) never go above `minY`.
  */
 export function pickCommits(
   platforms: readonly Platform[],
@@ -56,16 +60,22 @@ export function pickCommits(
   { minWidth = 24, minY = 90 } = {},
 ): CommitPick[] {
   const rand = mulberry32(seed);
-  const cands = platforms
+  const slots = platforms
     .filter((p) => p.w >= minWidth && p.y >= minY)
-    .sort((a, b) => a.y - b.y || a.x - b.x);
-  const n = Math.min(count, cands.length);
+    .flatMap((p) => {
+      const k = Math.max(1, Math.floor(p.w / SLOT));
+      return Array.from({ length: k }, (_, j) => ({ p, lo: j / k, hi: (j + 1) / k }));
+    })
+    .sort((a, b) => a.p.y - b.p.y || a.p.x + a.lo * a.p.w - (b.p.x + b.lo * b.p.w));
+  const n = Math.min(count, slots.length);
   const picks: CommitPick[] = [];
   for (let i = 0; i < n; i++) {
-    const idx = Math.min(cands.length - 1, Math.floor(((i + rand() * 0.999) * cands.length) / n));
-    const p = cands[idx];
-    if (!p) continue;
-    picks.push({ id: p.id, fx: 0.2 + rand() * 0.6, lift: rand() < 0.3 ? LIFT_HIGH : LIFT_LOW });
+    const idx = Math.min(slots.length - 1, Math.floor(((i + rand() * 0.999) * slots.length) / n));
+    const slot = slots[idx];
+    if (!slot) continue;
+    const fx = slot.lo + (slot.hi - slot.lo) * (0.2 + rand() * 0.6);
+    const high = rand() < 0.3 && slot.p.y - LIFT_HIGH >= minY;
+    picks.push({ id: slot.p.id, fx, lift: high ? LIFT_HIGH : LIFT_LOW });
   }
   return picks;
 }

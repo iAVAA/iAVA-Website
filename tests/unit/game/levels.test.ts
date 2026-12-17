@@ -47,6 +47,21 @@ describe("levels", () => {
     }
   });
 
+  it("hangs several commits over a wide row", () => {
+    const wide: Platform[] = [{ id: 0, x: 0, y: 400, w: 1200 }];
+    const picks = pickCommits(wide, 12, 5);
+    expect(picks).toHaveLength(8);
+    const xs = picks.map((p) => p.fx);
+    expect(xs).toEqual([...xs].sort((a, b) => a - b));
+  });
+
+  it("never hangs a high commit above the top margin", () => {
+    const top: Platform[] = [{ id: 0, x: 0, y: 120, w: 140 }];
+    for (let seed = 0; seed < 20; seed++) {
+      expect(pickCommits(top, 1, seed)[0]?.lift).toBe(LIFT_LOW);
+    }
+  });
+
   it("is deterministic and capped by the platforms available", () => {
     expect(pickCommits(page, 10, 3)).toEqual(pickCommits(page, 10, 3));
     expect(pickCommits(page.slice(0, 5), 24, 1)).toHaveLength(5);
