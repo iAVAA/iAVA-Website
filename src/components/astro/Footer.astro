@@ -1,0 +1,58 @@
+---
+import Icon from "@/components/astro/Icon.astro";
+import { localizedPath, useTranslations } from "@/i18n/utils";
+import type { Locale } from "@/i18n/ui";
+import { profile } from "@/lib/profile";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+const year = new Date().getFullYear();
+---
+<footer class="mt-32 border-t border-line bg-backdrop-deep">
+  <div class="wrap grid gap-12 py-16 md:grid-cols-[1fr_auto]">
+    <div>
+      <a href={`mailto:${profile.email}`} class="footer-mail display block text-[clamp(1.4rem,4.4vw,3.5rem)] break-words">
+        {profile.email}
+      </a>
+      <p class="mt-6 max-w-md text-sm text-dust">{t("footer.built")}</p>
+    </div>
+    <div class="flex flex-col justify-between gap-10 md:items-end">
+      <ul class="flex gap-2">
+        {
+          profile.links.map((l) => (
+            <li>
+              <a
+                href={l.href}
+                class="grid size-11 place-items-center rounded-full text-dust ring-1 ring-line transition-colors hover:text-key hover:ring-silver"
+                aria-label={l.label}
+                rel="me noopener"
+                target="_blank"
+              >
+                <Icon brand={l.id} />
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <div class="flex items-center gap-6 text-sm text-dust">
+        <span>© {year} {profile.name}</span>
+        <a href="#main" class="link">{t("footer.top")}</a>
+        <a href={localizedPath(locale, "/contact")} class="link">{t("nav.contact")}</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer-mail {
+    font-stretch: 100%;
+    transition: font-stretch 0.8s var(--ease-out-expo), color 0.4s;
+  }
+  .footer-mail:hover {
+    font-stretch: 125%;
+    color: var(--color-silver);
+  }
+</style>

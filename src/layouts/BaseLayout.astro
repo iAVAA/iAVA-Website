@@ -1,0 +1,76 @@
+---
+import { ClientRouter } from "astro:transitions";
+import Footer from "@/components/astro/Footer.astro";
+import Header from "@/components/astro/Header.astro";
+import { otherLocale, switchLocalePath, useTranslations, withBase } from "@/i18n/utils";
+import type { Locale } from "@/i18n/ui";
+import "@/styles/global.css";
+
+interface Props {
+  locale: Locale;
+  title?: string;
+  description?: string;
+  image?: string;
+}
+
+const { locale, title, description } = Astro.props;
+const t = useTranslations(locale);
+const pageTitle = title ? `${title} | Salvatore Iavarone` : t("meta.title");
+const desc = description ?? t("meta.description");
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const alt = otherLocale(locale);
+const altHref = new URL(switchLocalePath(Astro.url.pathname, alt), Astro.site);
+---
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={desc} />
+    <meta name="theme-color" content="#2b2422" />
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang={locale} href={canonical} />
+    <link rel="alternate" hreflang={alt} href={altHref} />
+    <link rel="icon" href={withBase("/favicon.svg")} type="image/svg+xml" />
+    <link rel="sitemap" href={withBase("/sitemap-index.xml")} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={desc} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={locale === "it" ? "it_IT" : "en_GB"} />
+    <meta property="og:image" content={new URL(withBase("/og.jpg"), Astro.site)} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <ClientRouter />
+  </head>
+  <body class="flex min-h-dvh flex-col">
+    <a
+      href="#main"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-full focus:bg-key focus:px-4 focus:py-2 focus:text-backdrop-deep"
+      >{t("nav.skip")}</a
+    >
+    <Header locale={locale} />
+    <main id="main" class="flex-1">
+      <slot />
+    </main>
+    <Footer locale={locale} />
+    <script>
+      // Draw-in icons once they enter the viewport.
+      function observeIcons() {
+        const io = new IntersectionObserver(
+          (entries) => {
+            for (const e of entries) {
+              if (e.isIntersecting) {
+                e.target.classList.add("is-drawn");
+                io.unobserve(e.target);
+              }
+            }
+          },
+          { rootMargin: "0px 0px -10% 0px" },
+        );
+        for (const el of document.querySelectorAll(".icon-draw:not(.is-drawn)")) io.observe(el);
+      }
+      document.addEventListener("astro:page-load", observeIcons);
+    </script>
+  </body>
+</html>
