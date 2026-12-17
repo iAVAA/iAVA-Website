@@ -169,10 +169,32 @@ const links = Object.entries(d.links).filter(([, v]) => v) as [string, string][]
         e.preventDefault();
         img.src = a.href;
         img.alt = a.querySelector("img")?.alt ?? "";
+        dialog.classList.remove("is-closing");
         dialog.showModal();
       };
     }
-    dialog.onclick = () => dialog.close();
+    // Play the closing animation first, then close for real.
+    const close = () => {
+      if (!dialog.open || dialog.classList.contains("is-closing")) return;
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        dialog.close();
+        return;
+      }
+      dialog.classList.add("is-closing");
+      dialog.addEventListener(
+        "animationend",
+        () => {
+          dialog.classList.remove("is-closing");
+          dialog.close();
+        },
+        { once: true },
+      );
+    };
+    dialog.onclick = close;
+    dialog.oncancel = (e) => {
+      e.preventDefault();
+      close();
+    };
   }
   document.addEventListener("astro:page-load", setupViewer);
 </script>
@@ -249,6 +271,13 @@ const links = Object.entries(d.links).filter(([, v]) => v) as [string, string][]
   .viewer::backdrop {
     background: rgb(28 23 22 / 0.88);
     backdrop-filter: blur(10px);
+    animation: backdrop-in 0.45s var(--ease-out-expo);
+  }
+  .viewer.is-closing {
+    animation: viewer-out 0.3s cubic-bezier(0.4, 0, 1, 1) forwards;
+  }
+  .viewer.is-closing::backdrop {
+    animation: backdrop-out 0.32s ease-in forwards;
   }
   .viewer-img {
     max-width: 100%;
@@ -268,9 +297,26 @@ const links = Object.entries(d.links).filter(([, v]) => v) as [string, string][]
       transform: scale(0.97);
     }
   }
+  @keyframes viewer-out {
+    to {
+      opacity: 0;
+      transform: scale(0.96) translateY(0.75rem);
+    }
+  }
+  @keyframes backdrop-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes backdrop-out {
+    to {
+      opacity: 0;
+    }
+  }
   @media (prefers-reduced-motion: reduce) {
     .shot,
-    .viewer[open] {
+    .viewer[open],
+    .viewer::backdrop {
       transition: none;
       animation: none;
     }
