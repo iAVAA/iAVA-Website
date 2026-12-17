@@ -22,3 +22,20 @@ test("language switch keeps the current page", async ({ page, isMobile }) => {
   await page.locator("a[data-lang-switch]:visible").first().click();
   await expect(page).toHaveURL(/\/it\/resume\/$/);
 });
+
+test("the home page turns into a platformer and back", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.goto("/en/");
+  await page.locator("[data-play-page]").click();
+  await expect(page.locator(".pp-canvas")).toHaveCount(1);
+  await expect(page.locator(".pp-count")).toHaveText(/^0 \/ \d+ commits$/);
+  await expect(page.locator("html")).toHaveClass(/pp-playing/);
+  await page.keyboard.down("ArrowRight");
+  await page.waitForTimeout(400);
+  await page.keyboard.up("ArrowRight");
+  await page.locator(".pp-quit").click();
+  await expect(page.locator(".pp-canvas")).toHaveCount(0);
+  await expect(page.locator("html")).not.toHaveClass(/pp-playing/);
+  expect(errors).toEqual([]);
+});
