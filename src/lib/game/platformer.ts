@@ -62,6 +62,12 @@ export const TUNING = {
   coyoteTime: 0.09,
   bufferTime: 0.12,
   airJumps: 1,
+  /**
+   * How far a platform may move, or differ in height from its neighbour, while you stand on
+   * it. Page elements shift a few px when they react, get re-measured, or sit on subpixel
+   * positions; without this the feet end up just below the top edge and you drop through.
+   */
+  stickiness: 14,
 };
 
 export function createPlayer(x: number, y: number): Player {
@@ -155,11 +161,26 @@ export function step(
   }
 
   if (p.vy >= 0) {
+    // Standing (or just stepping off onto the next letter): accept a top edge a little above
+    // the feet too. In the air only a real crossing of the edge counts.
+    const wasStanding = p0.ground !== null && p.dropping === 0;
+    const reach = wasStanding ? t.stickiness : 1;
+    // Dropping goes through the whole row we stood on, e.g. every letter of a word.
+    const fromY =
+      p.dropping > 0 ? world.platforms.find((pl) => pl.id === p.dropFrom)?.y : undefined;
     let best: Platform | null = null;
     for (const pl of world.platforms) {
       if (p.dropping > 0 && pl.id === p.dropFrom) continue;
+      if (fromY !== undefined && Math.abs(pl.y - fromY) <= t.stickiness) continue;
       if (p.x + p.w <= pl.x + 2 || p.x >= pl.x + pl.w - 2) continue;
-      if (prevBottom <= pl.y + 1 && bottom >= pl.y && (!best || pl.y < best.y)) best = pl;
+      const crosses = prevBottom <= pl.y + reach && bottom >= pl.y;
+      // Prefer the platform under us; among others the highest one.
+      if (
+        crosses &&
+        (!best || best.id !== p0.ground) &&
+        (pl.id === p0.ground || !best || pl.y < best.y)
+      )
+        best = pl;
     }
     if (best) {
       if (p.ground !== best.id) events.push({ type: "land", id: best.id, speed: p.vy });
