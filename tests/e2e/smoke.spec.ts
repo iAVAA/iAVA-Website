@@ -66,3 +66,27 @@ test("the switcher offers all three languages", async ({ page, isMobile }) => {
   await expect(page).toHaveURL(/\/es\/work\/$/);
   await expect(page.locator("html")).toHaveAttribute("lang", "es");
 });
+
+test.describe("device language", () => {
+  test.use({ locale: "it-IT" });
+  test.beforeEach(async ({ page }) => {
+    // Behave like a real visitor: the redirect skips automated browsers.
+    await page.addInitScript(() =>
+      Object.defineProperty(Navigator.prototype, "webdriver", { get: () => false }),
+    );
+  });
+
+  test("an Italian device lands on the Italian page", async ({ page }) => {
+    await page.goto("/en/resume/");
+    await expect(page).toHaveURL(/\/it\/resume\/$/);
+  });
+
+  test("a language picked in the switcher wins over the device", async ({ page, isMobile }) => {
+    await page.goto("/it/work/");
+    if (isMobile) await page.getByRole("button", { name: "Menu" }).click();
+    await page.locator('a[data-lang-switch][hreflang="es"]:visible').click();
+    await expect(page).toHaveURL(/\/es\/work\/$/);
+    await page.goto("/en/contact/");
+    await expect(page).toHaveURL(/\/es\/contact\/$/);
+  });
+});
