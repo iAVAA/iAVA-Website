@@ -38,7 +38,7 @@ const lines = ["Salvatore", "Iavarone"];
           lines.map((line, li) => (
             <span class="block whitespace-nowrap">
               {[...line].map((ch, i) => (
-                <span class="ch" style={`--d:${li * 280 + i * 45}ms`}>
+                <span class="ch" style={`--d:${li * 280 + i * 45}ms`} data-coin={li === 0 && i === line.length - 1 ? "0.5" : undefined}>
                   {ch}
                 </span>
               ))}
@@ -58,11 +58,50 @@ const lines = ["Salvatore", "Iavarone"];
             <Icon name="download" />
             {t("hero.cta.cv")}
           </a>
+          <button
+            type="button"
+            class="btn btn-ghost play-page"
+            data-play-page
+            data-labels={JSON.stringify({
+              commits: t("game.commits"),
+              hint: t("game.hint"),
+              hintTouch: t("game.hint.touch"),
+              winTitle: t("game.win.title"),
+              winBody: t("game.win.body"),
+              best: t("game.best"),
+              again: t("game.again"),
+              quit: t("game.quit"),
+              left: t("game.left"),
+              right: t("game.right"),
+              jump: t("game.jump"),
+              down: t("game.down"),
+            })}
+          >
+            <Icon name="gamepad-2" />
+            {t("game.play")}
+          </button>
         </div>
       </div>
     </div>
   </div>
 </section>
+
+<script>
+  function wire() {
+    const btn = document.querySelector<HTMLButtonElement>("[data-play-page]");
+    if (!btn || btn.dataset.wired) return;
+    btn.dataset.wired = "1";
+    btn.addEventListener("click", async () => {
+      const labels = JSON.parse(btn.dataset.labels ?? "{}");
+      const game = await import("@/components/games/page-platformer");
+      if (matchMedia("(pointer: coarse)").matches) labels.hint = labels.hintTouch;
+      btn.blur();
+      game.start(labels);
+    });
+  }
+  wire();
+  document.addEventListener("astro:page-load", wire);
+</script>
 
 <style>
   .spot {
