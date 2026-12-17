@@ -1,0 +1,25 @@
+---
+title: 3D pathfinding visualiser
+summary: Compare A*, Theta*, D* Lite and Jump Point Search on obstacles you place in a 3D grid.
+kinds: [3d, web]
+date: 2026-05-01
+tags: [three.js, JavaScript, Octree, Docker, Nginx]
+links: { repo: "https://github.com/iAVAA/3D-Pathfinding" }
+featured: true
+order: 2
+scene: pathfinding
+---
+
+An interactive 3D space where you set the grid size, place blocks as obstacles, pick a start and a
+goal and run different algorithms on the same map.
+
+## Algorithms
+
+- **A\***: the balanced baseline.
+- **Theta\***: A\* with line of sight, for more natural, any-angle paths.
+- **D\* Lite**: re-plans efficiently when the environment changes.
+- **Jump Point Search** extended to three dimensions, very fast on uniform grids.
+
+A comparison table shows path length, steps and execution time side by side. An **octree** indexes
+the space for collision checks. The A\* scene in the 3D Lab of this site is a compact rewrite of the
+same idea.

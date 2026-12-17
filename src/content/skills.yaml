@@ -1,0 +1,42 @@
+- id: languages
+  label: { en: Programming languages, it: Linguaggi di programmazione }
+  items:
+    - { name: Python, icon: python }
+    - { name: C, icon: c }
+    - { name: C++, icon: cplusplus }
+    - { name: "C#", icon: dotnet }
+    - { name: Java, icon: openjdk }
+    - { name: JavaScript, icon: javascript }
+    - { name: TypeScript, icon: typescript }
+    - { name: Dart, icon: dart }
+    - { name: SQL, icon: mysql }
+- id: frameworks
+  label: { en: Frameworks and libraries, it: Framework e librerie }
+  items:
+    - { name: FastAPI, icon: fastapi }
+    - { name: LangGraph, icon: langgraph }
+    - { name: Node.js, icon: nodedotjs }
+    - { name: Express, icon: express }
+    - { name: React, icon: react }
+    - { name: three.js, icon: threedotjs }
+    - { name: Astro, icon: astro }
+    - { name: Flutter, icon: flutter }
+- id: ai
+  label: { en: AI and machine learning, it: AI e machine learning }
+  items:
+    - { name: PyTorch, icon: pytorch }
+    - { name: TensorFlow, icon: tensorflow }
+    - { name: NLP evaluation (ROUGE, Levenshtein, Jaccard) }
+    - { name: LLM agents }
+- id: tools
+  label: { en: Tools and infrastructure, it: Strumenti e infrastruttura }
+  items:
+    - { name: Docker, icon: docker }
+    - { name: Git, icon: git }
+    - { name: Linux, icon: linux }
+    - { name: ROS, icon: ros }
+    - { name: Simulink }
+    - { name: Firebase, icon: firebase }
+    - { name: Supabase, icon: supabase }
+    - { name: AWS }
+    - { name: Google Cloud, icon: googlecloud }

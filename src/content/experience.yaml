@@ -1,0 +1,34 @@
+- id: sasa
+  role: { en: Drone software engineer, it: Ingegnere software per droni }
+  company: "SASA: Sapienza Technology Team"
+  location: { en: Rome, it: Roma }
+  start: "2026-10"
+  end: null
+  type: student-team
+  description:
+    en: Software for autonomous drones in Sapienza's student technology team. I work on path planning, navigation, simulation and integration with the robotics stack.
+    it: Software per droni autonomi nel team tecnologico studentesco della Sapienza. Mi occupo di path planning, navigazione, simulazione e integrazione con lo stack robotico.
+  tags: [ROS, Simulink, Docker, C++, Python]
+- id: babelscape
+  role: { en: AI research fellow, it: Research fellow in AI }
+  company: Babelscape
+  companyUrl: https://babelscape.com
+  location: { en: Rome, it: Roma }
+  start: "2026-05"
+  end: null
+  type: research
+  description:
+    en: Research and engineering in Babelscape's NLP group, contributing to Minerva Agentic OS, an agent platform built around the Italian Minerva language models.
+    it: Ricerca e sviluppo nel gruppo NLP di Babelscape, dove contribuisco a Minerva Agentic OS, una piattaforma di agenti costruita sui modelli linguistici italiani Minerva.
+  tags: [Python, LangGraph, FastAPI, LLM agents]
+- id: photography
+  role: { en: Photography assistant, it: Assistente fotografo }
+  company: Freelance
+  location: { en: Rome and Aprilia, it: Roma e Aprilia }
+  start: "2021"
+  end: "2026"
+  type: part-time
+  description:
+    en: Assisted the lead photographer on productions, from preparing cameras and lights to on-set coordination and the production workflow.
+    it: Assistenza al fotografo principale durante le produzioni, dalla preparazione di fotocamere e luci al coordinamento sul set e al flusso di lavoro.
+  tags: []

@@ -1,0 +1,18 @@
+---
+title: This website
+summary: Version two of my portfolio, rebuilt from scratch with Astro, React and three.js.
+kinds: [web, 3d]
+date: 2026-12-01
+tags: [Astro, React, three.js, React Three Fiber, Tailwind CSS, TypeScript]
+links: { repo: "https://github.com/iAVAA/iAVA-Website" }
+order: 6
+scene: gray-matter
+---
+
+The first version was a jQuery template with every page duplicated by hand in two languages.
+Version two is a static **Astro** site: pages ship as plain HTML and only the interactive parts load
+JavaScript, as **React** islands.
+
+- Content (projects, experience, education) lives in typed collections, written once and validated at build time.
+- English and Italian come from the same source, and a missing translation fails the type check.
+- The 3D scenes and games load only when you scroll to them, so reading the resume stays fast.

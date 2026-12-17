@@ -1,0 +1,35 @@
+- id: msc
+  institution: Sapienza University of Rome
+  institutionUrl: https://www.uniroma1.it/en
+  degree: { en: M.Sc. in Engineering in Computer Science and Artificial Intelligence, it: Laurea magistrale in Engineering in Computer Science and Artificial Intelligence }
+  location: { en: Rome, it: Roma }
+  start: "2026-11"
+  end: null
+  description:
+    en: Graduate studies in artificial intelligence, machine learning, intelligent systems and advanced software engineering.
+    it: Studi magistrali in intelligenza artificiale, machine learning, sistemi intelligenti e ingegneria del software avanzata.
+- id: bsc
+  institution: Sapienza University of Rome
+  institutionUrl: https://www.uniroma1.it/en
+  degree: { en: B.Sc. in Computer Engineering, it: Laurea triennale in Ingegneria Informatica }
+  location: { en: Rome, it: Roma }
+  start: "2023-09"
+  end: "2026-11"
+  description:
+    en: Thesis on agentic AI systems.
+    it: Tesi sui sistemi di intelligenza artificiale ad agenti.
+  courses:
+    - { en: Algorithms and data structures, it: Algoritmi e strutture dati }
+    - { en: Operating systems, it: Sistemi operativi }
+    - { en: Computer networks, it: Reti di calcolatori }
+    - { en: Databases, it: Basi di dati }
+    - { en: Artificial intelligence, it: Intelligenza artificiale }
+    - { en: Cybersecurity, it: Sicurezza informatica }
+- id: rosselli
+  institution: IIS Carlo e Nello Rosselli
+  institutionUrl: https://www.isrosselliaprilia.edu.it/
+  degree: { en: High school diploma in Information and Communication Technology, it: Diploma di istruzione tecnica in Informatica e Telecomunicazioni }
+  location: { en: Aprilia, it: Aprilia }
+  start: "2018-09"
+  end: "2023-06"
+  grade: "100/100"
