@@ -117,3 +117,14 @@ test.describe("device language", () => {
     await expect(page).toHaveURL(/\/es\/contact\/$/);
   });
 });
+
+test("project shots open full size and close with Escape", async ({ page }) => {
+  await page.goto("/en/work/codeguessr/");
+  const shots = page.locator("a[data-zoom]");
+  await expect(shots).toHaveCount(3);
+  await shots.first().click();
+  await expect(page.locator("dialog.viewer")).toHaveAttribute("open", "");
+  await expect(page.locator(".viewer-img")).toHaveAttribute("alt", /missions/);
+  await page.keyboard.press("Escape");
+  await expect(page.locator("dialog.viewer")).not.toHaveAttribute("open");
+});
