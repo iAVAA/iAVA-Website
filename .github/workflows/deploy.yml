@@ -1,9 +1,12 @@
 # Builds the site inside Docker (same image as local development), then:
-#   - pull requests: build and test only
-#   - main:          deploy to GitHub Pages and publish the nginx image to GHCR
+#   - pull request into main:  lint, type-check, test and build only (nothing is published)
+#   - pull request merged:     the merge lands on main as a push; that push deploys to
+#                              GitHub Pages and publishes the nginx image to GHCR
+#   - direct push to main:     builds, but the "gate" job refuses to deploy it
 #
 # One-time setup in the repository settings:
 #   Settings > Pages > Build and deployment > Source: GitHub Actions
+#   Settings > Rules > Rulesets: protect main, require a pull request, block force pushes
 # Optional repository variables (Settings > Secrets and variables > Actions > Variables):
 #   SITE_URL   e.g. https://www.example.dev   (defaults to the Pages URL)
 #   BASE_PATH  e.g. /                         (defaults to the Pages base path)
@@ -11,23 +14,52 @@
 name: Build and deploy
 
 on:
-  push:
-    branches: [main]
   pull_request:
     branches: [main]
-  workflow_dispatch:
+  push:
+    branches: [main]
 
 permissions:
   contents: read
 
 concurrency:
-  group: deploy-${{ github.ref }}
+  group: deploy-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   IMAGE: ghcr.io/${{ github.repository_owner }}/iava-website
 
 jobs:
+  gate:
+    name: Came from a merged pull request?
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      merged_pr: ${{ steps.check.outputs.pr }}
+    steps:
+      - name: Look up the pull request behind this commit
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # GitHub links the merge commit to its PR a few seconds after the push, so retry.
+          for attempt in 1 2 3 4 5 6; do
+            pr=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" \
+              --jq '[.[] | select(.merged_at != null and .base.ref == "main")][0].number // empty')
+            if [ -n "$pr" ]; then
+              echo "pr=$pr" >> "$GITHUB_OUTPUT"
+              echo "Deploying the merge of pull request #$pr" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::notice::Direct push to main without a merged pull request: not deploying."
+          echo "No merged pull request for $GITHUB_SHA: build only, no deploy." >> "$GITHUB_STEP_SUMMARY"
+
   build:
     name: Lint, test and build
     runs-on: ubuntu-latest
@@ -81,8 +113,8 @@ jobs:
 
   deploy:
     name: Deploy to GitHub Pages
-    if: github.event_name != 'pull_request'
-    needs: build
+    if: needs.gate.outputs.merged_pr != ''
+    needs: [gate, build]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -98,8 +130,8 @@ jobs:
 
   image:
     name: Publish container image
-    if: github.event_name != 'pull_request'
-    needs: build
+    if: needs.gate.outputs.merged_pr != ''
+    needs: [gate, build]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
