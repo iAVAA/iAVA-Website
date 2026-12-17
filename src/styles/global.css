@@ -443,6 +443,19 @@
   html.pp-playing body {
     touch-action: none;
   }
+  /* While playing, the mouse does nothing to the page: hovers and clicks would move the
+     platforms under the player. Only the game's own controls stay live. */
+  html.pp-playing body > :not(.pp-hud, .pp-pad, .pp-win) {
+    pointer-events: none;
+  }
+  html.pp-playing body {
+    cursor: none;
+  }
+  html.pp-playing .pp-hud,
+  html.pp-playing .pp-pad,
+  html.pp-playing .pp-win {
+    cursor: auto;
+  }
   .pp-canvas {
     position: fixed;
     inset: 0;

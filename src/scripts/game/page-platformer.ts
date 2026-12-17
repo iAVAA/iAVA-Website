@@ -312,6 +312,14 @@ export function start(labels: Labels, levels: string[], carry: Carry | null = nu
   };
   window.addEventListener("keydown", onKey);
   window.addEventListener("keyup", onKey);
+  // The camera owns the scroll position while playing: wheel and drag scrolling would fight it.
+  const block = (e: Event) => {
+    if (!(e.target instanceof Element && e.target.closest(".pp-win, .pp-hud, .pp-pad"))) {
+      e.preventDefault();
+    }
+  };
+  window.addEventListener("wheel", block, { passive: false });
+  window.addEventListener("touchmove", block, { passive: false });
 
   for (const b of pad.querySelectorAll<HTMLButtonElement>("button")) {
     const k = b.dataset.k as "left" | "right" | "down" | "jump";
@@ -605,6 +613,8 @@ export function start(labels: Labels, levels: string[], carry: Carry | null = nu
     window.clearInterval(rescan);
     window.removeEventListener("keydown", onKey);
     window.removeEventListener("keyup", onKey);
+    window.removeEventListener("wheel", block);
+    window.removeEventListener("touchmove", block);
     window.removeEventListener("resize", resize);
     document.removeEventListener("astro:before-swap", cleanup);
     window.clearTimeout(toastTimer);
