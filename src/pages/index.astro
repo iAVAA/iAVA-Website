@@ -1,3 +1,27 @@
 ---
+import { withBase } from "@/i18n/utils";
+
+const en = withBase("/en/");
+const it = withBase("/it/");
 ---
-<html lang="en"><head><meta charset="utf-8" /><title>iAVA</title></head><body>Scaffold</body></html>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Salvatore Iavarone</title>
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href={en} />
+    <meta http-equiv="refresh" content={`0; url=${en}`} />
+    <script is:inline define:vars={{ en, it }}>
+      const lang = (navigator.languages?.[0] ?? navigator.language ?? "en").toLowerCase();
+      location.replace(lang.startsWith("it") ? it : en);
+    </script>
+    <style>
+      body { background: #2b2422; color: #f1ece6; font-family: system-ui, sans-serif; }
+    </style>
+  </head>
+  <body>
+    <p><a href={en}>English</a> · <a href={it}>Italiano</a></p>
+  </body>
+</html>

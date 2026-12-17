@@ -1,0 +1,139 @@
+---
+import { Image } from "astro:assets";
+import portrait from "@/assets/me/portrait-full.webp";
+import Icon from "@/components/astro/Icon.astro";
+import { localizedPath, useTranslations, withBase } from "@/i18n/utils";
+import type { Locale } from "@/i18n/ui";
+import { profile } from "@/lib/profile";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+const lines = ["Salvatore", "Iavarone"];
+---
+<section class="hero relative isolate overflow-hidden" aria-labelledby="hero-title">
+  <div class="spot" aria-hidden="true"></div>
+  <div class="wrap relative grid min-h-[100svh] items-end pt-[var(--header-h)] pb-10 lg:grid-cols-12 lg:items-center lg:pb-0">
+    <div class="portrait pointer-events-none absolute inset-x-0 bottom-0 mx-auto w-[min(92vw,34rem)] lg:inset-x-auto lg:right-[4%] lg:w-[min(42vw,38rem)]">
+      <Image
+        src={portrait}
+        alt="Salvatore Iavarone in a dark suit and silver tie, standing in a photo studio"
+        widths={[480, 720, 1024]}
+        sizes="(min-width: 1024px) 42vw, 92vw"
+        loading="eager"
+        fetchpriority="high"
+        class="h-auto w-full"
+      />
+    </div>
+
+    <div class="gm-slot absolute inset-0 lg:left-[30%]" aria-hidden="false">
+      <slot name="scene" />
+    </div>
+
+    <div class="relative z-10 lg:col-span-7 lg:pb-16">
+      <h1 id="hero-title" class="display hero-name text-[clamp(3rem,11vw,8.6rem)] lg:text-[min(8.2vw,8.6rem)]">
+        {
+          lines.map((line, li) => (
+            <span class="block whitespace-nowrap">
+              {[...line].map((ch, i) => (
+                <span class="ch" style={`--d:${li * 280 + i * 45}ms`}>
+                  {ch}
+                </span>
+              ))}
+            </span>
+          ))
+        }
+      </h1>
+      <div class="hero-copy mt-8 max-w-xl">
+        <p class="text-lg leading-snug font-medium text-key md:text-xl">{t("hero.role")}</p>
+        <p class="mt-2 text-dust">{t("hero.now")}</p>
+        <div class="mt-8 flex flex-wrap gap-3">
+          <a href={localizedPath(locale, "/work")} class="btn btn-key">
+            {t("hero.cta.work")}
+            <Icon name="arrow-right" />
+          </a>
+          <a href={withBase(profile.resumePdf)} class="btn btn-ghost" download>
+            <Icon name="download" />
+            {t("hero.cta.cv")}
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .spot {
+    position: absolute;
+    inset: 0;
+    mask-image: linear-gradient(#000 70%, transparent);
+    z-index: -1;
+    background:
+      radial-gradient(48% 60% at 72% 42%, #6a5c56 0%, #4c413d 38%, transparent 72%);
+  }
+  .portrait {
+    z-index: 0;
+    /* Feather the photo into the backdrop it was shot on. */
+    mask-image:
+      radial-gradient(70% 62% at 50% 40%, #000 52%, transparent 78%),
+      linear-gradient(#000 70%, transparent);
+    mask-composite: intersect;
+    opacity: 0.92;
+  }
+  @media (max-width: 1023px) {
+    .portrait {
+      opacity: 0.55;
+    }
+  }
+  .gm-slot {
+    z-index: 1;
+  }
+  .hero-name {
+    text-shadow: 0 0.04em 0.3em rgb(30 25 24 / 0.35);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .ch {
+      display: inline-block;
+      animation: ch-in 1.3s var(--ease-out-expo) both;
+      animation-delay: var(--d);
+    }
+    .hero-copy {
+      animation: copy-in 1.2s var(--ease-out-expo) 0.9s both;
+    }
+    .portrait {
+      animation: portrait-in 2s var(--ease-out-expo) 0.15s both;
+    }
+  }
+  /* The one orchestrated moment: letters widen from condensed to wide, like a lens racking focus. */
+  @keyframes ch-in {
+    from {
+      opacity: 0;
+      font-stretch: 62%;
+      font-weight: 200;
+      filter: blur(8px);
+      transform: translateY(0.12em);
+    }
+    to {
+      opacity: 1;
+      font-stretch: 125%;
+      font-weight: 800;
+      filter: blur(0);
+      transform: none;
+    }
+  }
+  @keyframes copy-in {
+    from {
+      opacity: 0;
+      transform: translateY(1rem);
+    }
+  }
+  @keyframes portrait-in {
+    from {
+      opacity: 0;
+      transform: scale(1.04);
+      filter: brightness(0.4);
+    }
+  }
+</style>
