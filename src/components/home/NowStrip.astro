@@ -32,8 +32,8 @@ const sinceLabel = t("now.since");
   </h2>
   <ul class="mt-8 grid gap-px overflow-hidden rounded-2xl bg-line md:grid-cols-3">
     {
-      items.map((it, i) => (
-        <li class="bg-backdrop p-6 md:p-8" data-platform data-coin={["0.25", "0.7", "0.45"][i % 3]}>
+      items.map((it) => (
+        <li class="bg-backdrop p-6 md:p-8" data-platform>
           <p class="text-xl leading-tight font-semibold [font-stretch:112%]">{it.what}</p>
           <p class="mt-2 text-dust">{it.where}</p>
           <p class="condensed mt-6 text-sm text-dust">

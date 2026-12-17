@@ -34,7 +34,7 @@ const lines = ["Salvatore", "Iavarone"];
           lines.map((line, li) => (
             <span class="block whitespace-nowrap">
               {[...line].map((ch, i) => (
-                <span class="ch" style={`--d:${li * 280 + i * 45}ms`} data-coin={li === 0 && i === line.length - 1 ? "0.5" : undefined}>
+                <span class="ch" style={`--d:${li * 280 + i * 45}ms`}>
                   {ch}
                 </span>
               ))}
