@@ -1,6 +1,16 @@
 import { expect, test } from "@playwright/test";
 
-const pages = ["", "work/", "work/agentforge/", "resume/", "playground/", "playground/pathfinding/", "playground/neural-network/", "playground/swarm-invaders/", "contact/"];
+const pages = [
+  "",
+  "work/",
+  "work/agentforge/",
+  "resume/",
+  "playground/",
+  "playground/pathfinding/",
+  "playground/neural-network/",
+  "playground/swarm-invaders/",
+  "contact/",
+];
 
 for (const locale of ["en", "it"]) {
   for (const path of pages) {
