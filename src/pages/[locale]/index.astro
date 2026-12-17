@@ -1,9 +1,10 @@
 ---
+import Icon from "@/components/astro/Icon.astro";
 import Hero from "@/components/home/Hero.astro";
 import NowStrip from "@/components/home/NowStrip.astro";
-import Icon from "@/components/astro/Icon.astro";
+import HeroGrayMatter from "@/components/three/gray-matter/HeroGrayMatter";
 import ProjectRow from "@/components/work/ProjectRow.astro";
-import { getLocale, localizedPath, useTranslations } from "@/i18n/utils";
+import { getLocale, getTranslations, localizedPath } from "@/i18n/utils";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import { getProjects } from "@/lib/content";
 import { localeStaticPaths } from "@/lib/paths";
@@ -11,11 +12,18 @@ import { localeStaticPaths } from "@/lib/paths";
 export const getStaticPaths = localeStaticPaths;
 
 const locale = getLocale(Astro.params.locale);
-const t = useTranslations(locale);
+const t = getTranslations(locale);
 const featured = (await getProjects(locale)).filter((p) => p.data.featured);
 ---
 <BaseLayout locale={locale}>
-  <Hero locale={locale} />
+  <Hero locale={locale}>
+    <HeroGrayMatter
+      slot="scene"
+      client:only="react"
+      label={locale === "it" ? "Una forma cromata simile a un cervello che ruota" : "A chrome, brain-like shape slowly turning"}
+      hint={t("hero.drag")}
+    />
+  </Hero>
   <NowStrip locale={locale} />
 
   <section class="wrap py-16" aria-labelledby="work-title">

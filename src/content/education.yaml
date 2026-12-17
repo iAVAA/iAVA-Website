@@ -1,7 +1,11 @@
 - id: msc
   institution: Sapienza University of Rome
   institutionUrl: https://www.uniroma1.it/en
-  degree: { en: M.Sc. in Engineering in Computer Science and Artificial Intelligence, it: Laurea magistrale in Engineering in Computer Science and Artificial Intelligence }
+  degree:
+    {
+      en: M.Sc. in Engineering in Computer Science and Artificial Intelligence,
+      it: Laurea magistrale in Engineering in Computer Science and Artificial Intelligence,
+    }
   location: { en: Rome, it: Roma }
   start: "2026-11"
   end: null
@@ -28,7 +32,11 @@
 - id: rosselli
   institution: IIS Carlo e Nello Rosselli
   institutionUrl: https://www.isrosselliaprilia.edu.it/
-  degree: { en: High school diploma in Information and Communication Technology, it: Diploma di istruzione tecnica in Informatica e Telecomunicazioni }
+  degree:
+    {
+      en: High school diploma in Information and Communication Technology,
+      it: Diploma di istruzione tecnica in Informatica e Telecomunicazioni,
+    }
   location: { en: Aprilia, it: Aprilia }
   start: "2018-09"
   end: "2023-06"

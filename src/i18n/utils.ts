@@ -8,7 +8,7 @@ export function getLocale(currentLocale: string | undefined): Locale {
   return isLocale(currentLocale) ? currentLocale : defaultLocale;
 }
 
-export function useTranslations(locale: Locale) {
+export function getTranslations(locale: Locale) {
   return (key: UIKey) => ui[locale][key];
 }
 

@@ -52,11 +52,13 @@ const en = {
   "play.best": "Best",
   "play.score": "Score",
   "play.stack.title": "Stack the stack",
-  "play.stack.desc": "Drop each layer of my tech stack on the one below. Miss the edge and it gets trimmed.",
+  "play.stack.desc":
+    "Drop each layer of my tech stack on the one below. Miss the edge and it gets trimmed.",
   "play.stack.help": "Click, tap or press Space to drop.",
   "play.stack.over": "The stack fell.",
   "play.guess.title": "Guess the language",
-  "play.guess.desc": "A snippet appears. Pick the language before the timer runs out. A tribute to CodeGuessr.",
+  "play.guess.desc":
+    "A snippet appears. Pick the language before the timer runs out. A tribute to CodeGuessr.",
   "play.guess.help": "Use the buttons or keys 1 to 4.",
   "play.guess.over": "Time's up.",
   "play.guess.right": "Right",
@@ -145,17 +147,20 @@ const it: Record<UIKey, string> = {
   "work.type": "Tipo",
   "work.next": "Progetto successivo",
   "play.title": "Fai una pausa",
-  "play.intro": "Due piccoli giochi, fatti apposta per questo sito. I punteggi restano nel tuo browser.",
+  "play.intro":
+    "Due piccoli giochi, fatti apposta per questo sito. I punteggi restano nel tuo browser.",
   "play.start": "Gioca",
   "play.restart": "Gioca ancora",
   "play.best": "Record",
   "play.score": "Punti",
   "play.stack.title": "Impila lo stack",
-  "play.stack.desc": "Fai cadere ogni livello del mio stack su quello sotto. Se sbordi, il pezzo in più viene tagliato.",
+  "play.stack.desc":
+    "Fai cadere ogni livello del mio stack su quello sotto. Se sbordi, il pezzo in più viene tagliato.",
   "play.stack.help": "Clicca, tocca o premi Spazio per lasciarlo cadere.",
   "play.stack.over": "Lo stack è crollato.",
   "play.guess.title": "Indovina il linguaggio",
-  "play.guess.desc": "Compare un frammento di codice. Scegli il linguaggio prima che scada il tempo. Un omaggio a CodeGuessr.",
+  "play.guess.desc":
+    "Compare un frammento di codice. Scegli il linguaggio prima che scada il tempo. Un omaggio a CodeGuessr.",
   "play.guess.help": "Usa i pulsanti o i tasti da 1 a 4.",
   "play.guess.over": "Tempo scaduto.",
   "play.guess.right": "Giusto",
@@ -194,7 +199,8 @@ const it: Record<UIKey, string> = {
   "footer.built": "Fatto con Astro, React e three.js. Codice su GitHub.",
   "footer.top": "Torna su",
   "404.title": "Questa pagina non esiste",
-  "404.body": "Il link potrebbe essere vecchio. Il sito è stato rifatto nel 2026 e alcuni indirizzi sono cambiati.",
+  "404.body":
+    "Il link potrebbe essere vecchio. Il sito è stato rifatto nel 2026 e alcuni indirizzi sono cambiati.",
   "404.home": "Vai alla home",
 };
 

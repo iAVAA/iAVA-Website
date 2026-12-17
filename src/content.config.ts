@@ -5,7 +5,16 @@ import { z } from "astro/zod";
 const localized = z.object({ en: z.string(), it: z.string() });
 const yearMonth = z.string().regex(/^\d{4}(-\d{2})?$/, "Use YYYY or YYYY-MM");
 
-export const projectKinds = ["ai", "software", "web", "game", "mobile", "3d", "music", "nft"] as const;
+export const projectKinds = [
+  "ai",
+  "software",
+  "web",
+  "game",
+  "mobile",
+  "3d",
+  "music",
+  "nft",
+] as const;
 
 const projects = defineCollection({
   loader: glob({ pattern: "**/*.mdx", base: "./src/content/projects" }),
