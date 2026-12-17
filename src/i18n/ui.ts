@@ -116,7 +116,7 @@ const en = {
   "contact.copied": "Copied",
   "contact.elsewhere": "Elsewhere",
   "contact.location": "Rome, Italy",
-  "footer.built": "Built with Astro and three.js. Source on GitHub.",
+  "footer.built": "Built and designed by iava",
   "footer.top": "Back to top",
   "404.title": "This page doesn't exist",
   "404.body": "The link may be old. The site was rebuilt in 2026 and some addresses changed.",
@@ -229,7 +229,7 @@ const it: Record<UIKey, string> = {
   "contact.copied": "Copiato",
   "contact.elsewhere": "Altrove",
   "contact.location": "Roma, Italia",
-  "footer.built": "Fatto con Astro e three.js. Codice su GitHub.",
+  "footer.built": "Progettato e sviluppato da iava",
   "footer.top": "Torna su",
   "404.title": "Questa pagina non esiste",
   "404.body":
@@ -342,7 +342,7 @@ const es: Record<UIKey, string> = {
   "contact.copied": "Copiado",
   "contact.elsewhere": "En otros sitios",
   "contact.location": "Roma, Italia",
-  "footer.built": "Hecho con Astro y three.js. Código en GitHub.",
+  "footer.built": "Diseñado y desarrollado por iava",
   "footer.top": "Volver arriba",
   "404.title": "Esta página no existe",
   "404.body":
