@@ -1,5 +1,15 @@
-export const locales = ["en", "it"] as const;
+export const locales = ["en", "it", "es"] as const;
 export type Locale = (typeof locales)[number];
+
+/** How each language names itself, for the language switcher. */
+export const localeNames: Record<
+  Locale,
+  { short: string; name: string; intl: string; og: string }
+> = {
+  en: { short: "EN", name: "English", intl: "en-GB", og: "en_GB" },
+  it: { short: "IT", name: "Italiano", intl: "it-IT", og: "it_IT" },
+  es: { short: "ES", name: "Español", intl: "es-ES", og: "es_ES" },
+};
 export const defaultLocale: Locale = "en";
 
 const en = {
@@ -31,9 +41,9 @@ const en = {
   "nav.contact": "Contact",
   "nav.skip": "Skip to content",
   "nav.menu": "Menu",
-  "nav.close": "Close menu",
-  "lang.switch": "Leggi in italiano",
-  "lang.short": "IT",
+  "nav.close": "Close",
+  "lang.label": "Language",
+  "now.since": "since",
   "hero.kicker": "iAVA",
   "hero.role": "Software engineer working on AI agents, drones and real-time 3D.",
   "hero.now": "M.Sc. student in Computer Science and AI at Sapienza, Rome.",
@@ -131,9 +141,9 @@ const it: Record<UIKey, string> = {
   "nav.contact": "Contatti",
   "nav.skip": "Vai al contenuto",
   "nav.menu": "Menu",
-  "nav.close": "Chiudi il menu",
-  "lang.switch": "Read in English",
-  "lang.short": "EN",
+  "nav.close": "Chiudi",
+  "lang.label": "Lingua",
+  "now.since": "dal",
   "hero.kicker": "iAVA",
   "hero.role": "Ingegnere del software: agenti AI, droni e 3D in tempo reale.",
   "hero.now": "Studente magistrale in Computer Science e AI alla Sapienza, Roma.",
@@ -203,4 +213,105 @@ const it: Record<UIKey, string> = {
   "404.home": "Vai alla home",
 };
 
-export const ui: Record<Locale, Record<UIKey, string>> = { en, it };
+const es: Record<UIKey, string> = {
+  "meta.title": "Salvatore Iavarone, ingeniero de software",
+  "meta.description":
+    "Portfolio de Salvatore Iavarone (iAVA): inteligencia artificial e ingeniería de software en la Sapienza, 3D en tiempo real con three.js y una página de inicio en la que se puede jugar.",
+  "nav.home": "Inicio",
+  "nav.work": "Proyectos",
+  "nav.playground": "Playground",
+  "playground.title": "Playground",
+  "playground.intro":
+    "Tres experimentos para jugar: algoritmos de búsqueda en 3D, una red neuronal que entrenas en el navegador y un enjambre arcade que piensa por sí mismo.",
+  "playground.back": "Todos los experimentos",
+  "playground.techniques": "Técnicas",
+  "playground.open": "Jugar",
+  "playground.pathfinding.tag": "Algoritmos",
+  "playground.neural.tag": "Machine learning",
+  "playground.swarm.tag": "Arcade",
+  "playground.pathfinding.title": "Pathfinding en 3D",
+  "playground.pathfinding.summary":
+    "Construye un laberinto en 3D y haz competir a A*, Dijkstra, BFS y compañía.",
+  "playground.neural.title": "Playground de redes neuronales",
+  "playground.neural.summary":
+    "Una red escrita desde cero. Entrénala y mira cómo cambian los pesos y la pérdida.",
+  "playground.swarm.title": "Swarm Invaders",
+  "playground.swarm.summary":
+    "Un shooter arcade en el que el enjambre vuela en bandada, esquiva y aprende cómo juegas.",
+  "nav.resume": "Currículum",
+  "nav.contact": "Contacto",
+  "nav.skip": "Ir al contenido",
+  "nav.menu": "Menú",
+  "nav.close": "Cerrar",
+  "lang.label": "Idioma",
+  "now.since": "desde",
+  "hero.kicker": "iAVA",
+  "hero.role": "Ingeniero de software: agentes de IA, drones y 3D en tiempo real.",
+  "hero.now": "Estudiante de máster en Computer Science e IA en la Sapienza, Roma.",
+  "hero.cta.work": "Ver mis proyectos",
+  "hero.cta.cv": "Descargar el CV",
+  "game.play": "Juega con la página",
+  "game.play.short": "Jugar",
+  "game.commits": "commits",
+  "game.hint":
+    "Flechas o WASD para moverte, Espacio para saltar dos veces, Abajo para bajar. Esc para salir.",
+  "game.hint.touch": "Usa los botones para moverte y saltar.",
+  "game.win.title": "Todos los commits recogidos",
+  "game.win.body": "Has terminado la página en {time}.",
+  "game.best": "Récord",
+  "game.again": "Jugar otra vez",
+  "game.quit": "Salir del juego",
+  "game.left": "Izquierda",
+  "game.right": "Derecha",
+  "game.jump": "Saltar",
+  "game.down": "Bajar",
+  "now.title": "Ahora mismo",
+  "work.title": "Proyectos destacados",
+  "work.all": "Todos los proyectos",
+  "work.intro":
+    "Software que he creado en la universidad, en el trabajo y por gusto: agentes de IA, visualización 3D, juegos y apps móviles.",
+  "work.filter.all": "Todo",
+  "work.kind.ai": "IA",
+  "work.kind.software": "Software",
+  "work.kind.web": "Web",
+  "work.kind.game": "Juegos",
+  "work.kind.mobile": "Móvil",
+  "work.kind.3d": "3D",
+  "work.repo": "Código fuente",
+  "work.live": "Abrir la web",
+  "work.private": "El código es privado. Pídeme una demo.",
+  "work.back": "Todos los proyectos",
+  "work.stack": "Tecnologías",
+  "work.year": "Año",
+  "work.type": "Tipo",
+  "work.next": "Siguiente proyecto",
+  "resume.title": "Currículum",
+  "resume.intro":
+    "Ingeniero informático de Aprilia; estudio y trabajo en Roma. Me gustan los problemas en los que el software se encuentra con el mundo físico o visual: drones, agentes, 3D.",
+  "resume.experience": "Experiencia",
+  "resume.education": "Formación",
+  "resume.skills": "Habilidades",
+  "resume.languages": "Idiomas",
+  "resume.certificates": "Certificaciones",
+  "resume.present": "Actualidad",
+  "resume.download": "Descargar el PDF",
+  "resume.grade": "Nota final",
+  "resume.coursework": "Asignaturas",
+  "resume.verify": "Verificar",
+  "contact.title": "Contacto",
+  "contact.intro":
+    "Abierto a prácticas, colaboraciones de investigación y proyectos interesantes. El email es la forma más rápida de contactarme.",
+  "contact.email": "Email",
+  "contact.copy": "Copiar la dirección",
+  "contact.copied": "Copiado",
+  "contact.elsewhere": "En otros sitios",
+  "contact.location": "Roma, Italia",
+  "footer.built": "Hecho con Astro y three.js. Código en GitHub.",
+  "footer.top": "Volver arriba",
+  "404.title": "Esta página no existe",
+  "404.body":
+    "Puede que el enlace sea antiguo. La web se rehízo en 2026 y algunas direcciones cambiaron.",
+  "404.home": "Ir al inicio",
+};
+
+export const ui: Record<Locale, Record<UIKey, string>> = { en, it, es };
