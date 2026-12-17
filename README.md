@@ -1,7 +1,7 @@
 # iAVA, portfolio v2
 
-Personal portfolio of Salvatore Iavarone: projects, resume, a 3D Lab built with three.js and two
-small games on the home page. English and Italian.
+Personal portfolio of Salvatore Iavarone: projects, resume, a 3D Lab built with three.js and a
+home page you can play as a platformer. English and Italian.
 
 Built with [Astro](https://astro.build), [React](https://react.dev),
 [three.js](https://threejs.org) and [React Three Fiber](https://r3f.docs.pmnd.rs),
