@@ -59,6 +59,33 @@ test("the header Play button on another page opens the game on home", async ({ p
   await expect(page.locator(".pp-canvas")).toHaveCount(0);
 });
 
+test("falling off the bottom of the page costs a life", async ({ page }) => {
+  await page.goto("/en/");
+  await page.locator("[data-play-page]").click();
+  await expect(page.locator(".pp-lives i")).toHaveCount(3);
+  await expect(page.locator(".pp-level")).toHaveText("Level 1 of 5");
+  await page.keyboard.down("ArrowDown");
+  await expect(page.locator(".pp-lives i.lost")).toHaveCount(1, { timeout: 15_000 });
+  await page.keyboard.up("ArrowDown");
+  await expect(page.locator(".pp-toast")).toHaveText("You fell off the page.");
+});
+
+test("a run carries over to the next page with more commits", async ({ page }) => {
+  await page.goto("/en/");
+  await page.evaluate(() =>
+    sessionStorage.setItem(
+      "iava:pp:carry",
+      JSON.stringify({ level: 1, lives: 2, elapsed: 3000, at: Date.now() }),
+    ),
+  );
+  await page.goto("/en/work/");
+  await expect(page.locator(".pp-level")).toHaveText("Level 2 of 5");
+  await expect(page.locator(".pp-count")).toHaveText("0 / 12 commits");
+  await expect(page.locator(".pp-lives i.lost")).toHaveCount(1);
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".pp-canvas")).toHaveCount(0);
+});
+
 test("the switcher offers all three languages", async ({ page, isMobile }) => {
   await page.goto("/it/work/");
   if (isMobile) await page.getByRole("button", { name: "Menu" }).click();
