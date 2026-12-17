@@ -76,15 +76,23 @@ Everything you read on the site lives in `src/content/`:
 
 ## Deploying
 
-`.github/workflows/deploy.yml` builds the site in Docker on every pull request and push to `main`.
-On `main` it also:
+`.github/workflows/deploy.yml` runs lint, type checks, tests and the build in Docker on every
+pull request into `main`. Nothing is published from a pull request. When a pull request is
+merged, the merge commit on `main`:
 
 1. deploys the static files to **GitHub Pages**, and
 2. publishes the nginx image to `ghcr.io/iavaa/iava-website` (tags `latest` and the short commit
    SHA) for any container host.
 
-One-time setup: Settings > Pages > Source: **GitHub Actions**. To use a custom domain, set the
-repository variables `SITE_URL` (e.g. `https://example.dev`) and `BASE_PATH` (`/`).
+A direct push to `main` that did not come from a merged pull request is built but not deployed.
+
+One-time setup:
+
+- Settings > Pages > Source: **GitHub Actions**.
+- Settings > Rules > Rulesets: target `main`, require a pull request before merging and block
+  force pushes, so `main` only changes through pull requests.
+- Custom domain (optional): set the repository variables `SITE_URL` (e.g. `https://example.dev`)
+  and `BASE_PATH` (`/`).
 
 Build for another static host by hand:
 
