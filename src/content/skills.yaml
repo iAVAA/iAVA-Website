@@ -26,7 +26,7 @@
   items:
     - { name: PyTorch, icon: pytorch }
     - { name: TensorFlow, icon: tensorflow }
-    - { name: NLP evaluation (ROUGE, Levenshtein, Jaccard) }
+    - { name: "NLP evaluation (ROUGE, Levenshtein, Jaccard)" }
     - { name: LLM agents }
 - id: tools
   label: { en: Tools and infrastructure, it: Strumenti e infrastruttura }
