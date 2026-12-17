@@ -30,10 +30,10 @@ if (brand) {
   const path =
     brand === "linkedin"
       ? LINKEDIN
-      : (simple as unknown as Record<string, { path: string } | undefined>)[
-          `si${pascal(brand)}`
-        ]?.path;
-  if (path) svg = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="${path}"/></svg>`;
+      : (simple as unknown as Record<string, { path: string } | undefined>)[`si${pascal(brand)}`]
+          ?.path;
+  if (path)
+    svg = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="${path}"/></svg>`;
 } else if (name) {
   kind = `icon-${name}`;
   const raw = (lucide as unknown as Record<string, string | undefined>)[pascal(name)];

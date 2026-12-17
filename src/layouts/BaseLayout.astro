@@ -2,8 +2,8 @@
 import { ClientRouter } from "astro:transitions";
 import Footer from "@/components/astro/Footer.astro";
 import Header from "@/components/astro/Header.astro";
-import { otherLocale, switchLocalePath, useTranslations, withBase } from "@/i18n/utils";
 import type { Locale } from "@/i18n/ui";
+import { getTranslations, otherLocale, switchLocalePath, withBase } from "@/i18n/utils";
 import "@/styles/global.css";
 
 interface Props {
@@ -14,7 +14,7 @@ interface Props {
 }
 
 const { locale, title, description } = Astro.props;
-const t = useTranslations(locale);
+const t = getTranslations(locale);
 const pageTitle = title ? `${title} | Salvatore Iavarone` : t("meta.title");
 const desc = description ?? t("meta.description");
 const canonical = new URL(Astro.url.pathname, Astro.site);
