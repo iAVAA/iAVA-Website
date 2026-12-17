@@ -176,17 +176,6 @@ const playLevels = [localizedPath(locale), ...items.map((i) => i.href)];
       background-color 0.3s var(--ease-out-expo),
       transform 0.3s var(--ease-out-expo);
   }
-  .play-btn::after {
-    content: "";
-    position: absolute;
-    top: 0.45rem;
-    right: 0.5rem;
-    width: 0.45rem;
-    height: 0.45rem;
-    border-radius: 50%;
-    background: var(--color-tally);
-    box-shadow: 0 0 0 0 rgb(255 90 60 / 0.6);
-  }
   .play-btn:hover,
   .play-btn:focus-visible {
     background: var(--color-silver);
@@ -196,20 +185,8 @@ const playLevels = [localizedPath(locale), ...items.map((i) => i.href)];
     transform: scale(0.96);
   }
   @media (prefers-reduced-motion: no-preference) {
-    .play-btn::after {
-      animation: tally 2.4s ease-out infinite;
-    }
     .play-btn :global(svg) {
       animation: pad-wiggle 3.6s var(--ease-out-expo) 2s infinite;
-    }
-  }
-  @keyframes tally {
-    0% {
-      box-shadow: 0 0 0 0 rgb(255 90 60 / 0.6);
-    }
-    70%,
-    100% {
-      box-shadow: 0 0 0 0.6rem rgb(255 90 60 / 0);
     }
   }
   @keyframes pad-wiggle {
