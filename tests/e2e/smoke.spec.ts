@@ -12,7 +12,7 @@ const pages = [
   "contact/",
 ];
 
-for (const locale of ["en", "it"]) {
+for (const locale of ["en", "it", "es"]) {
   for (const path of pages) {
     test(`${locale}/${path} renders without errors`, async ({ page }) => {
       const errors: string[] = [];
@@ -57,4 +57,12 @@ test("the header Play button on another page opens the game on home", async ({ p
   await expect(page.locator(".pp-canvas")).toHaveCount(1);
   await page.keyboard.press("Escape");
   await expect(page.locator(".pp-canvas")).toHaveCount(0);
+});
+
+test("the switcher offers all three languages", async ({ page, isMobile }) => {
+  await page.goto("/it/work/");
+  if (isMobile) await page.getByRole("button", { name: "Menu" }).click();
+  await page.locator('a[data-lang-switch][hreflang="es"]:visible').click();
+  await expect(page).toHaveURL(/\/es\/work\/$/);
+  await expect(page.locator("html")).toHaveAttribute("lang", "es");
 });
