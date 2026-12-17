@@ -32,7 +32,7 @@ CMD ["pnpm", "dev", "--host", "0.0.0.0", "--port", "4321"]
 
 # ---------- build ----------
 FROM deps AS build
-# Where the site will live. GitHub Pages project repo: SITE_URL=https://iavaa.github.io BASE_PATH=/iAVA-Website
+# Where the site will live. GitHub Pages project repo: SITE_URL=https://iavaa.github.io BASE_PATH=/iava
 ARG SITE_URL=https://iavaa.github.io
 ARG BASE_PATH=/
 ENV SITE_URL=${SITE_URL} BASE_PATH=${BASE_PATH}

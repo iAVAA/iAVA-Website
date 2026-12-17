@@ -1,7 +1,9 @@
-# iAVA, portfolio v2
+# iava portfolio
 
 Personal portfolio of Salvatore Iavarone: projects, resume, a Playground of
 interactive experiments and a home page you can play as a platformer. English and Italian.
+
+Live at <https://iavaa.github.io/iava/>.
 
 Built with [Astro](https://astro.build), [three.js](https://threejs.org),
 [Tailwind CSS](https://tailwindcss.com) and TypeScript.
