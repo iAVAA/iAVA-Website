@@ -1,0 +1,21 @@
+---
+title: CodeGuessr
+summary: Un juego multijugador en tiempo real sobre leer código y explicar qué hace.
+kinds: [game, web]
+date: 2026-06-01
+tags: [Node.js, WebSockets, Supabase, JavaScript, LLM]
+links: { repo: "https://github.com/iAVAA/codeguessr" }
+featured: true
+order: 4
+---
+
+Como GeoGuessr, pero para desarrolladores. En cada ronda aparece un fragmento de código y tienes que
+explicar qué hace, qué algoritmo implementa y su complejidad en tiempo y espacio. Un modelo evalúa la
+explicación: las respuestas superficiales cuestan HP y las precisas dan XP.
+
+## Modos
+
+- **Un jugador** contra un bot, con fragmentos fáciles, medios y difíciles.
+- **Multijugador**: añade amigos y enfréntate a ellos en tiempo real mediante WebSockets. Gana la ronda la explicación más precisa.
+
+Las cuentas, los amigos y las clasificaciones están en **Supabase**.

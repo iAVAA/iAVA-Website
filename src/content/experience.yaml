@@ -1,34 +1,42 @@
 - id: sasa
-  role: { en: Drone software engineer, it: Ingegnere software per droni }
+  role:
+    {
+      en: Drone software engineer,
+      it: Ingegnere software per droni,
+      es: Ingeniero de software para drones,
+    }
   company: "SASA: Sapienza Technology Team"
-  location: { en: Rome, it: Roma }
+  location: { en: Rome, it: Roma, es: Roma }
   start: "2026-10"
   end: null
   type: student-team
   description:
     en: Software for autonomous drones in Sapienza's student technology team. I work on path planning, navigation, simulation and integration with the robotics stack.
     it: Software per droni autonomi nel team tecnologico studentesco della Sapienza. Mi occupo di path planning, navigazione, simulazione e integrazione con lo stack robotico.
+    es: "Software para drones autónomos en el equipo tecnológico de estudiantes de la Sapienza. Trabajo en planificación de rutas, navegación, simulación e integración con el stack robótico."
   tags: [ROS, Simulink, Docker, C++, Python]
 - id: babelscape
-  role: { en: AI research fellow, it: Research fellow in AI }
+  role: { en: AI research fellow, it: Research fellow in AI, es: Investigador en IA }
   company: Babelscape
   companyUrl: https://babelscape.com
-  location: { en: Rome, it: Roma }
+  location: { en: Rome, it: Roma, es: Roma }
   start: "2026-05"
   end: null
   type: research
   description:
     en: Research and engineering in Babelscape's NLP group, contributing to Minerva Agentic OS, an agent platform built around the Italian Minerva language models.
     it: Ricerca e sviluppo nel gruppo NLP di Babelscape, dove contribuisco a Minerva Agentic OS, una piattaforma di agenti costruita sui modelli linguistici italiani Minerva.
+    es: "Investigación y desarrollo en el grupo de NLP de Babelscape, donde contribuyo a Minerva Agentic OS, una plataforma de agentes construida sobre los modelos de lenguaje italianos Minerva."
   tags: [Python, LangGraph, FastAPI, LLM agents]
 - id: photography
-  role: { en: Photography assistant, it: Assistente fotografo }
-  company: { en: Photography studio, it: Studio fotografico }
-  location: { en: Rome and Aprilia, it: Roma e Aprilia }
+  role: { en: Photography assistant, it: Assistente fotografo, es: Asistente de fotografía }
+  company: { en: Photography studio, it: Studio fotografico, es: Estudio fotográfico }
+  location: { en: Rome and Aprilia, it: Roma e Aprilia, es: Roma y Aprilia }
   start: "2021"
   end: "2026"
   type: part-time
   description:
     en: Assisted the lead photographer on productions, from preparing cameras and lights to on-set coordination and the production workflow.
     it: Assistenza al fotografo principale durante le produzioni, dalla preparazione di fotocamere e luci al coordinamento sul set e al flusso di lavoro.
+    es: "Asistencia al fotógrafo principal en las producciones, desde la preparación de cámaras y luces hasta la coordinación en el set y el flujo de trabajo."
   tags: []

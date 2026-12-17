@@ -1,13 +1,22 @@
-- { id: it, name: { en: Italian, it: Italiano }, level: { en: Native, it: Madrelingua } }
+- {
+    id: it,
+    name: { en: Italian, it: Italiano, es: Italiano },
+    level: { en: Native, it: Madrelingua, es: Lengua materna },
+  }
 - {
     id: en,
-    name: { en: English, it: Inglese },
-    level: { en: Professional working proficiency, it: Competenza professionale },
+    name: { en: English, it: Inglese, es: Inglés },
+    level:
+      {
+        en: Professional working proficiency,
+        it: Competenza professionale,
+        es: Competencia profesional,
+      },
     cefr: B2/C1,
   }
 - {
     id: es,
-    name: { en: Spanish, it: Spagnolo },
-    level: { en: Intermediate, it: Intermedio },
+    name: { en: Spanish, it: Spagnolo, es: Español },
+    level: { en: Intermediate, it: Intermedio, es: Intermedio },
     cefr: B1/B2,
   }

@@ -1,0 +1,24 @@
+---
+title: Minerva LLM y web scraping
+summary: Microservicios que extraen contenido de webs de distintos dominios, lo comparan con un gold standard y lo puntúan.
+kinds: [ai, software]
+date: 2026-05-01
+tags: [Python, FastAPI, Docker, Jinja2, NLP]
+links: { repo: "https://github.com/iAVAA/MinervaLMM_Scraping" }
+featured: true
+order: 3
+---
+
+Dos servicios FastAPI en Docker Compose. El **backend** contiene parsers específicos para Wikipedia,
+la web del Premio Nobel, RomaToday y el portal del Gobierno italiano. El **frontend** es una
+interfaz Jinja2 para lanzar los parsers y leer los resultados.
+
+## Evaluación
+
+El texto extraído se compara con un gold standard hecho a mano mediante precisión, recall y F1,
+ROUGE-L, distancia de Levenshtein (CER y WER), el índice de Jaccard y un análisis de fugas. Se pueden
+evaluar dominios enteros por lotes de forma asíncrona, y las métricas se agregan automáticamente.
+
+## Diseño
+
+Los parsers siguen los patrones factory y strategy, así que añadir una web nueva significa añadir una clase.

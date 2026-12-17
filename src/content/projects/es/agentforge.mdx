@@ -1,0 +1,25 @@
+---
+title: AgentForge
+summary: Una plataforma local de IA multiagente en la que un supervisor reparte el trabajo entre agentes especializados.
+kinds: [ai, software]
+date: 2026-11-01
+tags: [Python, FastAPI, LangGraph, Docker, SSE]
+links: { repo: "https://github.com/iAVAA/MinervaLLM_Agents" }
+featured: true
+order: 1
+---
+
+AgentForge funciona por completo en tu ordenador. Un agente **supervisor** lee la petición y la
+envía al trabajador adecuado: uno ejecuta Python en un sandbox, otro analiza datos tabulares y otro
+convierte lenguaje natural en SQL y consulta una base de datos.
+
+## Cómo funciona
+
+- El grafo de agentes está construido con **LangGraph**, así que cada traspaso entre supervisor y trabajadores es una arista explícita que se puede inspeccionar.
+- Un backend **FastAPI** envía cada paso al navegador con **Server-Sent Events**, de modo que ves pensar a los agentes en lugar de esperar delante de un spinner.
+- Cada servicio corre en **Docker**, lo que mantiene la ejecución de código aislada del sistema.
+
+## Qué aprendí
+
+Diseñar el prompt del supervisor importó más que cualquier trabajador. Contratos de herramientas
+claros y salidas pequeñas y tipadas hicieron fiable el enrutamiento.

@@ -1,0 +1,23 @@
+---
+title: Visualizador de pathfinding 3D
+summary: Compara A*, Theta*, D* Lite y Jump Point Search sobre obstáculos que colocas en una cuadrícula 3D.
+kinds: [3d, web]
+date: 2026-05-01
+tags: [three.js, JavaScript, Octree, Docker, Nginx]
+links: { repo: "https://github.com/iAVAA/3D-Pathfinding" }
+featured: true
+order: 2
+---
+
+Un espacio 3D interactivo en el que eliges el tamaño de la cuadrícula, colocas bloques como
+obstáculos, fijas un inicio y una meta y ejecutas distintos algoritmos sobre el mismo mapa.
+
+## Algoritmos
+
+- **A\***: la referencia equilibrada.
+- **Theta\***: A\* con línea de visión, para rutas más naturales en cualquier ángulo.
+- **D\* Lite**: replanifica de forma eficiente cuando cambia el entorno.
+- **Jump Point Search** llevado a tres dimensiones, muy rápido en cuadrículas uniformes.
+
+Una tabla compara la longitud de la ruta, los pasos y el tiempo de ejecución. Un **octree** indexa
+el espacio para las comprobaciones de colisión.

@@ -2,7 +2,7 @@ import { defineCollection } from "astro:content";
 import { file, glob } from "astro/loaders";
 import { z } from "astro/zod";
 
-const localized = z.object({ en: z.string(), it: z.string() });
+const localized = z.object({ en: z.string(), it: z.string(), es: z.string() });
 const yearMonth = z.string().regex(/^\d{4}(-\d{2})?$/, "Use YYYY or YYYY-MM");
 
 export const projectKinds = ["ai", "software", "web", "game", "mobile", "3d"] as const;
