@@ -15,8 +15,8 @@ const lines = ["Salvatore", "Iavarone"];
 ---
 <section class="hero relative isolate overflow-hidden" aria-labelledby="hero-title">
   <div class="spot" aria-hidden="true"></div>
-  <div class="wrap relative grid min-h-[100svh] items-end pt-[var(--header-h)] pb-10 lg:grid-cols-12 lg:items-center lg:pb-0">
-    <div class="portrait pointer-events-none absolute inset-x-0 bottom-0 mx-auto w-[min(92vw,34rem)] lg:inset-x-auto lg:right-[4%] lg:w-[min(42vw,38rem)]">
+  <div class="wrap relative flex flex-col pt-[var(--header-h)] pb-12 lg:grid lg:min-h-[100svh] lg:grid-cols-12 lg:items-center lg:pb-0">
+    <div class="portrait pointer-events-none relative mx-auto -mb-[22vw] h-[62svh] w-[min(100%,28rem)] overflow-hidden sm:-mb-24 lg:absolute lg:right-[4%] lg:bottom-0 lg:mb-0 lg:h-auto lg:w-[min(42vw,38rem)] lg:overflow-visible">
       <Image
         src={portrait}
         alt="Salvatore Iavarone in a dark suit and silver tie, standing in a photo studio"
@@ -24,11 +24,11 @@ const lines = ["Salvatore", "Iavarone"];
         sizes="(min-width: 1024px) 42vw, 92vw"
         loading="eager"
         fetchpriority="high"
-        class="h-auto w-full"
+        class="h-full w-full object-cover object-top lg:h-auto"
       />
     </div>
 
-    <div class="gm-slot absolute inset-0 lg:left-[30%]" aria-hidden="false">
+    <div class="gm-slot absolute inset-0 hidden lg:left-[30%] lg:block">
       <slot name="scene" />
     </div>
 
@@ -84,7 +84,10 @@ const lines = ["Salvatore", "Iavarone"];
   }
   @media (max-width: 1023px) {
     .portrait {
-      opacity: 0.55;
+      mask-image:
+        radial-gradient(75% 60% at 50% 38%, #000 50%, transparent 85%),
+        linear-gradient(#000 55%, transparent 96%);
+      mask-composite: intersect;
     }
   }
   .gm-slot {

@@ -45,6 +45,11 @@ export default function LabStage({ scenes, labels }: Props) {
     setActive(id);
     history.replaceState(null, "", `#${id}`);
   };
+  const narrow = typeof window !== "undefined" && window.innerWidth < 640;
+  const camera: [number, number, number] =
+    narrow && active !== "pathfinding"
+      ? [cameras[active][0], cameras[active][1], cameras[active][2] * 1.5]
+      : cameras[active];
   const meta = scenes.find((s) => s.id === active) ?? scenes[0];
   if (!meta) return null;
 
@@ -55,7 +60,7 @@ export default function LabStage({ scenes, labels }: Props) {
           key={active}
           label={`${meta.title}. ${meta.description}`}
           className="aspect-[4/5] w-full sm:aspect-[16/11]"
-          camera={{ position: cameras[active], fov: 40 }}
+          camera={{ position: camera, fov: 40 }}
           fallback={
             <p className="grid h-full place-items-center p-8 text-center text-dust">
               {labels.fallback}
