@@ -7,26 +7,35 @@ Built with [Astro](https://astro.build), [React](https://react.dev),
 [three.js](https://threejs.org) and [React Three Fiber](https://r3f.docs.pmnd.rs),
 [Tailwind CSS](https://tailwindcss.com) and TypeScript.
 
-## Run it
+## Run it with Docker (no Node needed)
 
-Requires Node.js 22.23 or newer and pnpm 12 (`corepack enable` installs it).
-
-```bash
-pnpm install
-pnpm dev          # http://localhost:4321
-pnpm build        # static site in dist/
-pnpm preview
-```
-
-## Checks
+Requires Docker Desktop (or Docker Engine with Compose v2).
 
 ```bash
-pnpm check       # types and content schemas
-pnpm lint        # Biome
-pnpm test        # unit tests (A*, game logic)
-pnpm exec playwright install chromium   # once
-pnpm test:e2e    # browser smoke tests
+docker compose up dev            # dev server with hot reload: http://localhost:4321
+docker compose up --build web    # production build behind nginx: http://localhost:8080
 ```
+
+Run any project command inside the container:
+
+```bash
+docker compose run --rm tools pnpm lint      # Biome
+docker compose run --rm tools pnpm check     # types and content schemas
+docker compose run --rm tools pnpm test      # unit tests (A*, game logic)
+docker compose run --rm tools pnpm add <package>
+```
+
+Dependencies live in a Docker volume, so nothing is installed on your machine. After changing
+`package.json` from outside the container, restart `dev` (it runs `pnpm install` on start).
+
+The `Dockerfile` has four stages: `dev` (Astro dev server), `build` (lint, type-check, test, build),
+`dist` (only the built files) and `prod` (nginx serving the site on port 8080, unprivileged, with
+a `/healthz` endpoint and long-lived caching for fingerprinted assets).
+
+### Without Docker
+
+Node.js 22.23 or newer and pnpm 12 (`npm i -g pnpm@12`), then `pnpm install` and `pnpm dev`.
+Browser tests: `pnpm exec playwright install chromium` once, then `pnpm test:e2e`.
 
 ## Editing content
 
@@ -39,14 +48,20 @@ Everything you read on the site lives in `src/content/`:
 
 ## Deploying
 
-The output is a static folder, so any static host works. Set `SITE_URL` (and `BASE_PATH` when the
-site is served from a sub-folder) at build time:
+`.github/workflows/deploy.yml` builds the site in Docker on every pull request and push to `main`.
+On `main` it also:
+
+1. deploys the static files to **GitHub Pages**, and
+2. publishes the nginx image to `ghcr.io/iavaa/iava-website` (tags `latest` and the short commit
+   SHA) for any container host.
+
+One-time setup: Settings > Pages > Source: **GitHub Actions**. To use a custom domain, set the
+repository variables `SITE_URL` (e.g. `https://example.dev`) and `BASE_PATH` (`/`).
+
+Build for another static host by hand:
 
 ```bash
-# GitHub Pages, project repository
-SITE_URL=https://iavaa.github.io BASE_PATH=/iAVA-Website pnpm build
-# Vercel, Netlify, Cloudflare Pages or a custom domain
-SITE_URL=https://your-domain.dev pnpm build
+docker build --target dist --output dist --build-arg SITE_URL=https://example.dev .
 ```
 
 The previous jQuery version of the site is in the history of the `main` branch.
