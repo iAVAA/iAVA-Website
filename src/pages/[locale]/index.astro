@@ -2,7 +2,6 @@
 import Icon from "@/components/astro/Icon.astro";
 import Hero from "@/components/home/Hero.astro";
 import NowStrip from "@/components/home/NowStrip.astro";
-import HeroGrayMatter from "@/components/three/gray-matter/HeroGrayMatter";
 import ProjectRow from "@/components/work/ProjectRow.astro";
 import { getLocale, getTranslations, localizedPath } from "@/i18n/utils";
 import BaseLayout from "@/layouts/BaseLayout.astro";
@@ -16,14 +15,7 @@ const t = getTranslations(locale);
 const featured = (await getProjects(locale)).filter((p) => p.data.featured);
 ---
 <BaseLayout locale={locale}>
-  <Hero locale={locale}>
-    <HeroGrayMatter
-      slot="scene"
-      client:only="react"
-      label={locale === "it" ? "Una forma cromata simile a un cervello che ruota" : "A chrome, brain-like shape slowly turning"}
-      hint={t("hero.drag")}
-    />
-  </Hero>
+  <Hero locale={locale} />
   <NowStrip locale={locale} />
 
   <section class="wrap py-16" aria-labelledby="work-title">
