@@ -1,0 +1,75 @@
+---
+import Icon from "@/components/ui/Icon.astro";
+import { getLocale, getTranslations, localizedPath } from "@/i18n/utils";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { localeStaticPaths } from "@/lib/paths";
+
+export const getStaticPaths = localeStaticPaths;
+const locale = getLocale(Astro.params.locale);
+const t = getTranslations(locale);
+
+const experiments = [
+  {
+    slug: "pathfinding",
+    icon: "route",
+    title: t("playground.pathfinding.title"),
+    summary: t("playground.pathfinding.summary"),
+  },
+  {
+    slug: "neural-network",
+    icon: "brain-circuit",
+    title: t("playground.neural.title"),
+    summary: t("playground.neural.summary"),
+  },
+  {
+    slug: "swarm-invaders",
+    icon: "rocket",
+    title: t("playground.swarm.title"),
+    summary: t("playground.swarm.summary"),
+  },
+] as const;
+---
+<BaseLayout locale={locale} title={t("playground.title")} description={t("playground.intro")}>
+  <section class="wrap pt-[calc(var(--header-h)+4rem)]">
+    <h1 class="display text-[clamp(3rem,9vw,7.5rem)]">{t("playground.title")}</h1>
+    <p class="lede mt-6">{t("playground.intro")}</p>
+  </section>
+
+  <ul class="wrap mt-16 mb-24 border-b border-line">
+    {
+      experiments.map((x) => (
+        <li class="pg-row border-t border-line" data-platform>
+          <a href={localizedPath(locale, `/playground/${x.slug}`)} class="group grid gap-4 py-10 md:grid-cols-12 md:items-center">
+            <span class="pg-icon grid size-14 place-items-center rounded-2xl bg-backdrop-lift text-2xl text-silver md:col-span-1">
+              <Icon name={x.icon} />
+            </span>
+            <span class="pg-title display text-[clamp(1.75rem,4.4vw,3.5rem)] leading-[0.95] md:col-span-6">{x.title}</span>
+            <span class="text-dust md:col-span-4">{x.summary}</span>
+            <span class="justify-self-start text-2xl text-dust transition-transform duration-500 group-hover:translate-x-1 group-hover:text-key md:col-span-1 md:justify-self-end">
+              <Icon name="arrow-right" />
+              <span class="sr-only">{t("playground.open")}</span>
+            </span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</BaseLayout>
+
+<style>
+  .pg-title {
+    font-stretch: 112%;
+    transition: font-stretch 0.6s var(--ease-out-expo);
+  }
+  .group:hover .pg-title,
+  .group:focus-visible .pg-title {
+    font-stretch: 125%;
+  }
+  .pg-icon {
+    transition: background-color 0.4s var(--ease-out-expo), color 0.4s var(--ease-out-expo);
+  }
+  .group:hover .pg-icon {
+    background: var(--color-silver);
+    color: var(--color-backdrop-deep);
+  }
+</style>

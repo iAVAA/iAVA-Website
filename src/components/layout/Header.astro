@@ -12,6 +12,7 @@ const path = Astro.url.pathname;
 const items = [
   { href: localizedPath(locale, "/work"), label: t("nav.work") },
   { href: localizedPath(locale, "/resume"), label: t("nav.resume") },
+  { href: localizedPath(locale, "/playground"), label: t("nav.playground") },
   { href: localizedPath(locale, "/contact"), label: t("nav.contact") },
 ];
 const alt = otherLocale(locale);

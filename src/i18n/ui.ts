@@ -8,6 +8,22 @@ const en = {
     "Portfolio of Salvatore Iavarone (iAVA): AI and software engineering at Sapienza, real-time 3D with three.js, and a home page you can play.",
   "nav.home": "Home",
   "nav.work": "Work",
+  "nav.playground": "Playground",
+  "playground.title": "Playground",
+  "playground.intro":
+    "Three experiments you can play with: search algorithms in 3D, a neural network you train in the browser, and an arcade swarm that thinks for itself.",
+  "playground.back": "All experiments",
+  "playground.techniques": "Techniques",
+  "playground.open": "Open",
+  "playground.pathfinding.title": "Pathfinding in 3D",
+  "playground.pathfinding.summary":
+    "Draw obstacles in a 3D grid and race A*, Dijkstra, BFS, greedy best-first and more on the same maze.",
+  "playground.neural.title": "Neural network playground",
+  "playground.neural.summary":
+    "A network written from scratch. Pick or draw a dataset, train it, and watch weights, biases and loss change live.",
+  "playground.swarm.title": "Swarm Invaders",
+  "playground.swarm.summary":
+    "The arcade classic, except the invaders flock, dodge your shots, play different roles and get smarter when you do well.",
   "nav.resume": "Resume",
   "nav.contact": "Contact",
   "nav.skip": "Skip to content",
@@ -90,6 +106,22 @@ const it: Record<UIKey, string> = {
     "Portfolio di Salvatore Iavarone (iAVA): intelligenza artificiale e ingegneria del software alla Sapienza, 3D in tempo reale con three.js e una home page su cui si può giocare.",
   "nav.home": "Home",
   "nav.work": "Progetti",
+  "nav.playground": "Playground",
+  "playground.title": "Playground",
+  "playground.intro":
+    "Tre esperimenti con cui giocare: algoritmi di ricerca in 3D, una rete neurale da allenare nel browser e uno sciame arcade che ragiona da solo.",
+  "playground.back": "Tutti gli esperimenti",
+  "playground.techniques": "Tecniche",
+  "playground.open": "Apri",
+  "playground.pathfinding.title": "Pathfinding in 3D",
+  "playground.pathfinding.summary":
+    "Disegna ostacoli in una griglia 3D e metti in gara A*, Dijkstra, BFS, greedy best-first e altri sullo stesso labirinto.",
+  "playground.neural.title": "Playground di reti neurali",
+  "playground.neural.summary":
+    "Una rete scritta da zero. Scegli o disegna un dataset, allenala e guarda pesi, bias e loss cambiare dal vivo.",
+  "playground.swarm.title": "Swarm Invaders",
+  "playground.swarm.summary":
+    "Il classico arcade, ma gli invasori si muovono in stormo, schivano i colpi, hanno ruoli diversi e migliorano quando giochi bene.",
   "nav.resume": "Curriculum",
   "nav.contact": "Contatti",
   "nav.skip": "Vai al contenuto",
