@@ -1,0 +1,99 @@
+---
+import LabStage, { type SceneMeta } from "@/components/three/LabStage";
+import { getLocale, getTranslations } from "@/i18n/utils";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { localeStaticPaths } from "@/lib/paths";
+
+export const getStaticPaths = localeStaticPaths;
+const locale = getLocale(Astro.params.locale);
+const t = getTranslations(locale);
+const it = locale === "it";
+
+const scenes: SceneMeta[] = [
+  {
+    id: "gray-matter",
+    title: it ? "Materia grigia" : "Gray matter",
+    description: it
+      ? "Una sfera deformata in tempo reale da rumore simplex nel vertex shader. Le pieghe nascono da un rumore 'ridged' con domain warping; le normali vengono ricostruite sulla GPU, così la luce segue ogni piega."
+      : "A sphere deformed in real time by simplex noise in the vertex shader. The folds come from domain-warped ridged noise, and normals are rebuilt on the GPU so the light follows every fold.",
+    techniques: it
+      ? [
+          "Vertex shader custom",
+          "Rumore simplex ridged",
+          "Normali ricostruite",
+          "MeshPhysicalMaterial",
+          "Lightformer procedurali",
+        ]
+      : [
+          "Custom vertex shader",
+          "Ridged simplex noise",
+          "Rebuilt normals",
+          "MeshPhysicalMaterial",
+          "Procedural Lightformers",
+        ],
+    hint: it ? "Trascina per farla girare" : "Drag to spin it",
+  },
+  {
+    id: "pathfinding",
+    title: it ? "A* in 3D" : "A* in 3D",
+    description: it
+      ? "Una ricerca A* in un mondo di voxel 14×8×14 con 26 vicini ed euristica ottile 3D. I cubi argento sono i nodi esplorati, nell'ordine in cui l'algoritmo li visita; la linea rossa è il percorso migliore."
+      : "A* search through a 14×8×14 voxel world with 26 neighbours and a 3D octile heuristic. Silver cubes are explored nodes, in the order the algorithm visits them; the red line is the best path.",
+    techniques: it
+      ? ["InstancedMesh", "A* con heap binario", "TubeGeometry animata", "OrbitControls"]
+      : ["InstancedMesh", "A* with a binary heap", "Animated TubeGeometry", "OrbitControls"],
+    hint: it ? "Trascina per ruotare" : "Drag to orbit",
+  },
+  {
+    id: "particles",
+    title: it ? "Flusso di particelle" : "Particle flow",
+    description: it
+      ? "48.000 particelle passano da una sfera a un nodo torico al mio nome. Il movimento è calcolato tutto nel vertex shader con rumore curl, e il puntatore le spinge via."
+      : "48,000 particles travel from a sphere to a torus knot to my name. All motion runs in the vertex shader through curl noise, and your pointer pushes them away.",
+    techniques: it
+      ? ["ShaderMaterial", "Rumore curl", "Campionamento di testo su canvas", "Blending additivo"]
+      : ["ShaderMaterial", "Curl noise", "Text sampled from a canvas", "Additive blending"],
+    hint: it ? "Clicca per cambiare forma" : "Click to change shape",
+  },
+];
+---
+<BaseLayout locale={locale} title={t("lab.title")} description={t("lab.intro")}>
+  <section class="wrap pt-[calc(var(--header-h)+4rem)] pb-8">
+    <h1 class="display text-[clamp(3rem,9vw,7.5rem)]">{t("lab.title")}</h1>
+    <p class="lede mt-6">{t("lab.intro")}</p>
+  </section>
+  <section class="wrap py-8">
+    <LabStage
+      client:only="react"
+      scenes={scenes}
+      labels={{
+        techniques: t("lab.techniques"),
+        fallback: t("lab.fallback"),
+        run: t("lab.run"),
+        reset: t("lab.reset"),
+        loading: t("lab.loading"),
+      }}
+    />
+  </section>
+</BaseLayout>
+
+<style is:global>
+  .lab-tab {
+    color: var(--color-dust);
+  }
+  .lab-tab:hover {
+    background: rgb(241 236 230 / 0.05);
+    color: var(--color-key);
+  }
+  .lab-tab[aria-selected="true"] {
+    background: var(--color-backdrop-lift);
+    color: var(--color-key);
+  }
+  .lab-tab span {
+    font-stretch: 100%;
+    transition: font-stretch 0.6s var(--ease-out-expo);
+  }
+  .lab-tab[aria-selected="true"] span {
+    font-stretch: 125%;
+  }
+</style>
