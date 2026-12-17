@@ -196,10 +196,111 @@ export const strings = {
       "I nemici guardano avanti lungo la traiettoria dei tuoi proiettili e si spostano da quelli che li colpirebbero. Un regista tiene traccia della tua precisione, di quanto resisti tra un colpo subito e l'altro, delle vite e della velocità con cui superi le ondate, e ne ricava in modo graduale il QI dello sciame. Da lì dipendono quanto spesso sparano, quanto bene schivano e quanto spesso si tuffano, e il QI cala quando sei in difficoltà.",
     ],
   },
+  es: {
+    title: "Swarm Invaders",
+    intro:
+      "Un shooter de pantalla fija en el que los invasores piensan como una bandada. Mantienen la formación, esquivan tus disparos, se cubren entre sí y se adaptan a lo bien que juegas.",
+    techniques: [
+      "Bandadas boids",
+      "Hashing espacial",
+      "Esquiva predictiva",
+      "Comportamientos de dirección",
+      "Dificultad adaptativa",
+      "Paso de tiempo fijo",
+    ],
+    canvasLabel:
+      "Escenario del juego: tu nave, abajo, dispara hacia arriba a un enjambre de formas abstractas que vuelan en bandada, esquivan y devuelven el fuego.",
+    start: "Empezar",
+    rules:
+      "Elimina cada oleada del enjambre. Tienes tres vidas; las eliminaciones rápidas suman combo.",
+    controlsKeys:
+      "Muévete con las flechas o con A y D, mantén Espacio para disparar, P para pausar, V para ver la IA.",
+    controlsTouch:
+      "Arrastra en cualquier parte del escenario para moverte. Tu nave dispara mientras tocas.",
+    touchHint: "Arrastra para moverte, mantén para disparar",
+    best: "Récord",
+    score: "Puntos",
+    lives: "Vidas",
+    wave: "Oleada",
+    waveTitle: "Oleada {n}",
+    waveSub: "{n} en el enjambre",
+    waveNew: "Nuevo: {kind}",
+    cleared: "Oleada superada",
+    bonus: "Bonus {n}",
+    combo: "Combo",
+    iq: "CI del enjambre",
+    iqShort: "CI",
+    iqHint: "Cuánto se esfuerza el enjambre, según cómo juegas",
+    pause: "Pausa",
+    resume: "Continuar",
+    paused: "En pausa",
+    pausedHint: "Pulsa P o Esc para continuar",
+    gameOver: "Fin de la partida",
+    newBest: "Nuevo récord",
+    finalScore: "Puntos",
+    wavesCleared: "Oleadas superadas",
+    accuracy: "Precisión",
+    playAgain: "Jugar otra vez",
+    showAi: "Ver la IA",
+    restart: "Reiniciar",
+    announceWave: "Empieza la oleada {n}",
+    announceHit: "Impacto. Quedan {n} vidas",
+    announceOver: "Fin de la partida. Puntos {score}",
+    intents: {
+      enter: "entrando",
+      flock: "en bandada",
+      dodge: "esquivando",
+      dive: "en picado",
+      return: "volviendo",
+      guard: "protegiendo",
+      block: "bloqueando",
+      perch: "apostado",
+      aim: "apuntando",
+    },
+    debugStats: "esquiva {d}     fuego ×{f}     picados {v}/s",
+    debugLegend: {
+      radius: "radio de vecinos",
+      sep: "separación",
+      ali: "alineación",
+      coh: "cohesión",
+      form: "formación",
+      dodge: "esquiva",
+      seek: "persecución",
+    },
+    kinds: {
+      drifter: {
+        name: "Errante",
+        text: "Un miembro normal de la bandada. Mantiene la formación y dispara de vez en cuando.",
+      },
+      diver: {
+        name: "Picador",
+        text: "Se separa en una persecución curva hacia donde vas y luego vuelve a su sitio.",
+      },
+      shield: {
+        name: "Escudo",
+        text: "Lento y resistente. Va en primera fila y se pone delante de tus disparos para cubrir a un aliado más débil.",
+      },
+      sniper: {
+        name: "Francotirador",
+        text: "Se queda arriba, al fondo, y adelanta sus disparos apuntando a donde vas a estar.",
+      },
+      splitter: {
+        name: "Divisor",
+        text: "Al recibir un impacto se divide en dos errantes pequeños y rápidos.",
+      },
+      mini: { name: "Mini", text: "" },
+    },
+    legendTitle: "El enjambre",
+    aboutTitle: "Cómo piensa el enjambre",
+    about: [
+      "Cada invasor es un boid: se aparta de los vecinos demasiado cercanos, iguala su rumbo y se acerca a su centro, mientras una fuerza de formación mantiene al enjambre en una forma suelta. Los vecinos salen de una cuadrícula de hashing espacial, así que cada consulta solo mira las celdas cercanas.",
+      "Los enemigos miran por delante en la trayectoria de tus balas y se apartan de las que les darían. Un director sigue tu precisión, cuánto aguantas entre impactos, tus vidas y lo rápido que superas las oleadas, y lo suaviza en el CI del enjambre. Este decide cuánto disparan, lo bien que esquivan y cada cuánto se lanzan en picado, y afloja cuando lo estás pasando mal.",
+    ],
+  },
 } as const;
 
-export function pgStrings(locale: "en" | "it") {
+export function pgStrings(locale: keyof typeof strings) {
   return strings[locale];
 }
 
-export type SwarmStrings = (typeof strings)["en"] | (typeof strings)["it"];
+export type SwarmStrings = (typeof strings)[keyof typeof strings];

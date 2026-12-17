@@ -157,10 +157,89 @@ export const strings = {
       "La greedy best-first si fida solo della stima e non tiene conto della strada già fatta. Spesso è la più rapida a trovare una soluzione, ma dietro un muro si infila volentieri in un lungo giro, quindi il suo percorso non è garantito come il più corto. La ricerca in ampiezza conta i passi e non la loro lunghezza, perciò con le diagonali attive può anche lei mancare il percorso migliore.",
     ],
   },
+  es: {
+    title: "Pathfinding en 3D",
+    intro:
+      "Un volumen de vóxeles, un inicio y una meta. Mira cómo A*, Dijkstra, la búsqueda en anchura, la voraz y la bidireccional lo recorren, y luego hazlas competir en la misma cuadrícula.",
+    techniques: [
+      "A*",
+      "Dijkstra",
+      "BFS",
+      "Búsqueda voraz",
+      "A* bidireccional",
+      "Montículo binario",
+      "three.js InstancedMesh",
+    ],
+    algorithm: "Algoritmo",
+    algorithms: {
+      astar: "A*",
+      dijkstra: "Dijkstra",
+      bfs: "En anchura",
+      greedy: "Voraz (best-first)",
+      bidirectional: "A* bidireccional",
+    },
+    heuristic: "Heurística",
+    heuristics: {
+      manhattan: "Manhattan",
+      euclidean: "Euclídea",
+      octile: "Octil",
+    },
+    neighbours: "Vecinos",
+    conn6: "6 caras",
+    conn26: "26 alrededor",
+    speed: "Velocidad",
+    run: "Ejecutar",
+    stop: "Saltar al final",
+    race: "Competir todos",
+    maze: "Nuevo laberinto",
+    clear: "Quitar muros",
+    edit: "Editar",
+    editOn: "Editando",
+    tools: "Pincel",
+    toolVoxel: "Vóxel",
+    toolColumn: "Columna",
+    toolStart: "Inicio",
+    toolGoal: "Meta",
+    layer: "Capa",
+    hintOrbit: "Arrastra para girar, usa la rueda o pellizca para hacer zoom.",
+    hintEdit:
+      "Haz clic o toca las celdas de la capa iluminada para poner o quitar muros. Las flechas mueven el cursor y Enter alterna.",
+    canvas:
+      "Cuadrícula 3D de vóxeles. Los muros son bloques oscuros, la esfera plateada es el inicio y la roja es la meta. Los resultados de la búsqueda se anuncian abajo.",
+    cost: "Coste",
+    expanded: "Expandidos",
+    frontier: "Frontera máx.",
+    time: "Tiempo",
+    ms: "ms",
+    noPath: "No hay ruta: la meta está rodeada de muros.",
+    searching: "Buscando",
+    ready: "Listo. Elige un algoritmo y pulsa Ejecutar.",
+    done: "{alg}: coste de la ruta {cost}, {n} nodos expandidos.",
+    doneNone: "{alg}: sin ruta, {n} nodos expandidos.",
+    raced: "Carrera terminada. Menos nodos expandidos: {alg}.",
+    inadmissible:
+      "Con diagonales, Manhattan sobrestima la distancia, así que A* puede no encontrar la ruta más corta.",
+    noWebgl: "Este experimento necesita WebGL, y este navegador no lo ofrece.",
+    resultsTitle: "Resultados de la carrera",
+    resultsEmpty:
+      "Pulsa Competir todos para ejecutar cada algoritmo en la misma cuadrícula y compararlos.",
+    colAlgorithm: "Algoritmo",
+    colCost: "Coste de la ruta",
+    colExpanded: "Nodos expandidos",
+    colFrontier: "Frontera máx.",
+    colTime: "Tiempo (ms)",
+    best: "mejor",
+    none: "ninguno",
+    whyTitle: "Por qué A* mira menos celdas",
+    why: [
+      "Dijkstra crece por igual en todas las direcciones, así que tiene que revisar cada celda más cercana que la meta antes de estar seguro. A* añade una estimación de la distancia que falta: mientras esa estimación no se pase, llega a la misma ruta más corta casi sin mirar las celdas que se alejan de la meta.",
+      "La búsqueda voraz solo se fía de la estimación e ignora el camino ya recorrido. Suele ser la más rápida en encontrar algo, pero detrás de un muro se mete sin dudar en un largo rodeo, así que su ruta no tiene por qué ser la más corta. La búsqueda en anchura cuenta pasos y no su longitud, por lo que con diagonales también puede perder la ruta más corta.",
+    ],
+  },
 } as const;
 
-export type PathfindingStrings = (typeof strings)["en" | "it"];
+export type PathfindingStrings = (typeof strings)[keyof typeof strings];
 
-export function pgStrings(locale: "en" | "it"): PathfindingStrings {
+export function pgStrings(locale: keyof typeof strings): PathfindingStrings {
   return strings[locale];
 }
