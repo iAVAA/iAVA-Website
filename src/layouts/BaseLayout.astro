@@ -56,6 +56,9 @@ const alternates = locales.map((l) => ({
   locale: l,
   href: abs(switchLocalePath(Astro.url.pathname, l)),
 }));
+const langPaths = Object.fromEntries(
+  locales.map((l) => [l, switchLocalePath(Astro.url.pathname, l)]),
+);
 const xDefault = abs(switchLocalePath(Astro.url.pathname, defaultLocale));
 const ogImage = image
   ? image.startsWith("http")
@@ -110,6 +113,27 @@ const ld: unknown[] = [
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline define:vars={{ here: locale, paths: langPaths }}>
+      // Show the site in the device language, unless the visitor picked one in the switcher.
+      // Crawlers and automated browsers keep the URL they asked for.
+      try {
+        const ua = navigator.userAgent;
+        if (!navigator.webdriver && !/bot|crawl|spider|slurp|lighthouse/i.test(ua)) {
+          const saved = localStorage.getItem("iava:lang");
+          let want = saved in paths ? saved : null;
+          if (!want) {
+            for (const l of navigator.languages || [navigator.language]) {
+              const code = String(l).toLowerCase().split(/[-_]/)[0];
+              if (code in paths) {
+                want = code;
+                break;
+              }
+            }
+          }
+          if (want && want !== here) location.replace(paths[want] + location.search + location.hash);
+        }
+      } catch {}
+    </script>
     <title>{fullTitle}</title>
     <meta name="description" content={desc} />
     <meta name="author" content={profile.name} />
@@ -175,6 +199,18 @@ const ld: unknown[] = [
         for (const el of document.querySelectorAll(".icon-draw:not(.is-drawn)")) io.observe(el);
       }
       document.addEventListener("astro:page-load", observeIcons);
+
+      // A language picked in the switcher wins over the device language from now on.
+      document.addEventListener("click", (e) => {
+        const link = (e.target as Element | null)?.closest<HTMLAnchorElement>("a[data-lang-switch]");
+        const lang = link?.hreflang;
+        if (!lang) return;
+        try {
+          localStorage.setItem("iava:lang", lang);
+        } catch {
+          // Storage blocked: the choice lasts for this page only.
+        }
+      });
     </script>
   </body>
 </html>
