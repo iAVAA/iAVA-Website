@@ -307,12 +307,6 @@ export function start(labels: Labels) {
       timeEl.textContent = formatTime(now - startTime);
       if (coins.length > 0 && got === coins.length) finish(now - startTime);
       walkClock += Math.abs(player.vx) * dt;
-      // Let other page effects (the particle portrait) feel the player.
-      document.dispatchEvent(
-        new CustomEvent("pp:player", {
-          detail: { x: player.x + player.w / 2, y: player.y + player.h / 2 - window.scrollY },
-        }),
-      );
 
       // Camera: keep the player around the middle of the screen.
       const target = player.y + player.h / 2 - innerHeight * 0.5;

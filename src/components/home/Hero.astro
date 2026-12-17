@@ -16,7 +16,7 @@ const lines = ["Salvatore", "Iavarone"];
 <section class="hero relative isolate overflow-hidden" aria-labelledby="hero-title">
   <div class="spot" aria-hidden="true"></div>
   <div class="wrap relative flex flex-col pt-[var(--header-h)] pb-12 lg:grid lg:min-h-[100svh] lg:grid-cols-12 lg:items-center lg:pb-0">
-    <div data-portrait class="portrait pointer-events-none relative mx-auto -mb-[22vw] h-[62svh] w-[min(100%,28rem)] overflow-hidden sm:-mb-24 lg:absolute lg:right-[4%] lg:bottom-0 lg:mb-0 lg:h-auto lg:w-[min(42vw,38rem)] lg:overflow-visible">
+    <div class="portrait pointer-events-none relative mx-auto -mb-[22vw] h-[62svh] w-[min(100%,28rem)] overflow-hidden sm:-mb-24 lg:absolute lg:right-[4%] lg:bottom-0 lg:mb-0 lg:h-auto lg:w-[min(42vw,38rem)] lg:overflow-visible">
       <Image
         src={portrait}
         alt="Salvatore Iavarone in a dark suit and silver tie, standing in a photo studio"
@@ -60,37 +60,6 @@ const lines = ["Salvatore", "Iavarone"];
   </div>
 </section>
 
-<script>
-  import { mountParticlePortrait } from "@/scripts/portrait/particle-portrait";
-
-  let unmount: (() => void) | null = null;
-  let generation = 0;
-
-  /** Swap the photo for particles once the page is idle, so the first paint stays the photo. */
-  function boot() {
-    unmount?.();
-    unmount = null;
-    const run = ++generation;
-    const host = document.querySelector<HTMLElement>("[data-portrait]");
-    const img = host?.querySelector("img");
-    if (!host || !img || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const idle = window.requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 500));
-    idle(async () => {
-      await img.decode().catch(() => undefined);
-      // Let the portrait's own entrance finish first.
-      window.setTimeout(() => {
-        if (run === generation && host.isConnected) unmount = mountParticlePortrait(host, img);
-      }, 900);
-    });
-  }
-  // Fires on the first load too, because the site uses view transitions.
-  document.addEventListener("astro:page-load", boot);
-  document.addEventListener("astro:before-swap", () => {
-    generation++;
-    unmount?.();
-    unmount = null;
-  });
-</script>
 
 <style>
   .spot {
@@ -117,18 +86,6 @@ const lines = ["Salvatore", "Iavarone"];
         linear-gradient(#000 55%, transparent 96%);
       mask-composite: intersect;
     }
-  }
-  .portrait :global(.portrait-particles) {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-  }
-  .portrait :global(img) {
-    transition: opacity 0.9s var(--ease-out-expo);
-  }
-  .portrait:global(.has-particles) :global(img) {
-    opacity: 0;
   }
   .hero-name {
     text-shadow: 0 0.04em 0.3em rgb(30 25 24 / 0.35);

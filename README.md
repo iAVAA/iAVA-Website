@@ -1,7 +1,7 @@
 # iAVA, portfolio v2
 
-Personal portfolio of Salvatore Iavarone: projects, resume, a particle portrait built with three.js
-and a home page you can play as a platformer. English and Italian.
+Personal portfolio of Salvatore Iavarone: projects, resume, a Playground of
+interactive experiments and a home page you can play as a platformer. English and Italian.
 
 Built with [Astro](https://astro.build), [three.js](https://threejs.org),
 [Tailwind CSS](https://tailwindcss.com) and TypeScript.
@@ -49,10 +49,10 @@ src/
 │   └── work/         ProjectRow
 ├── scripts/          browser-only modules, loaded on demand
 │   ├── game/         "Play the page" platformer (renderer, sprite)
-│   └── portrait/     particle portrait (three.js + shaders)
+│   └── playground/   one folder per Playground experiment
 ├── lib/              pure TypeScript, no DOM, covered by unit tests
 │   ├── game/         platformer physics, best-score storage
-│   ├── particles/    particle field physics
+│   ├── playground/   algorithms behind the Playground experiments
 │   └── content.ts, paths.ts, profile.ts
 ├── content/          projects (MDX, en/it), resume data (YAML)
 ├── i18n/             UI strings and locale helpers
