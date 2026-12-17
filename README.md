@@ -81,7 +81,7 @@ pull request into `main`. Nothing is published from a pull request. When a pull 
 merged, the merge commit on `main`:
 
 1. deploys the static files to **GitHub Pages**, and
-2. publishes the nginx image to `ghcr.io/iavaa/iava-website` (tags `latest` and the short commit
+2. publishes the nginx image to `ghcr.io/iavaa/iava` (tags `latest` and the short commit
    SHA) for any container host.
 
 A direct push to `main` that did not come from a merged pull request is built but not deployed.

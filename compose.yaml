@@ -3,13 +3,13 @@
 #   docker compose up --build web  -> http://localhost:8080  (production build, nginx)
 #   docker compose run --rm tools pnpm test   (any pnpm command)
 
-name: iava-website
+name: iava
 
 x-node: &node
   build:
     context: .
     target: dev
-  image: iava-website:dev
+  image: iava:dev
   working_dir: /app
   volumes:
     - .:/app
@@ -39,7 +39,7 @@ services:
       args:
         SITE_URL: ${SITE_URL:-http://localhost:8080}
         BASE_PATH: ${BASE_PATH:-/}
-    image: iava-website:latest
+    image: iava:latest
     ports:
       - "8080:8080"
     restart: unless-stopped
