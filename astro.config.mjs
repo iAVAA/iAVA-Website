@@ -31,5 +31,7 @@ export default defineConfig({
   ],
   vite: {
     plugins: [tailwindcss()],
+    // Inside Docker on Windows/macOS, file events don't cross the bind mount: poll instead.
+    server: process.env.CHOKIDAR_USEPOLLING ? { watch: { usePolling: true, interval: 300 } } : {},
   },
 });
