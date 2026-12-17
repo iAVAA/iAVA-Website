@@ -19,7 +19,8 @@ const projects = defineCollection({
       tags: z.array(z.string()),
       cover: image().optional(),
       coverAlt: z.string().optional(),
-      gallery: z.array(image()).optional(),
+      /** Shots of the project, first one leads the page. Alt doubles as the caption. */
+      gallery: z.array(z.object({ src: image(), alt: z.string() })).optional(),
       links: z
         .object({
           repo: z.url().optional(),

@@ -1,5 +1,5 @@
 ---
-import { Image } from "astro:assets";
+import { getImage, Image } from "astro:assets";
 import { getCollection, render } from "astro:content";
 import Icon from "@/components/ui/Icon.astro";
 import type { Locale } from "@/i18n/ui";
@@ -45,9 +45,20 @@ const ld = projectLd({
   datePublished: d.date,
   keywords: d.tags,
   codeRepository: d.links.repo,
-  image: d.cover ? new URL(d.cover.src, site).href : undefined,
+  image:
+    (d.cover ?? d.gallery?.[0]?.src)
+      ? new URL((d.cover ?? d.gallery?.[0]?.src)?.src ?? "", site).href
+      : undefined,
   authorUrl: new URL(import.meta.env.BASE_URL, site).href,
 });
+// The first shot leads the page; the rest follow the write-up. Each opens full size.
+const shots = await Promise.all(
+  (d.gallery ?? (d.cover ? [{ src: d.cover, alt: d.coverAlt ?? "" }] : [])).map(async (g) => ({
+    ...g,
+    full: (await getImage({ src: g.src, width: Math.min(g.src.width, 2000), format: "webp" })).src,
+  })),
+);
+const [lead, ...rest] = shots;
 const links = Object.entries(d.links).filter(([, v]) => v) as [string, string][];
 ---
 <BaseLayout
@@ -101,16 +112,20 @@ const links = Object.entries(d.links).filter(([, v]) => v) as [string, string][]
     </header>
 
     {
-      d.cover && !d.gallery && (
-        <div class="wrap mt-16">
-          <Image
-            src={d.cover}
-            alt={d.coverAlt ?? ""}
-            widths={[640, 1024, 1600]}
-            sizes="(min-width: 1408px) 1312px, 92vw"
-            class="max-h-[80vh] w-auto rounded-3xl object-contain"
-          />
-        </div>
+      lead && (
+        <figure class="wrap mt-16">
+          <a href={lead.full} class="shot shot-lead" data-zoom aria-label={`${t("work.zoom")}: ${lead.alt}`}>
+            <Image
+              src={lead.src}
+              alt={lead.alt}
+              widths={[640, 1024, 1600, 2000]}
+              sizes="(min-width: 1408px) 1312px, 92vw"
+              loading="eager"
+              class="shot-img"
+            />
+          </a>
+          {lead.alt && <figcaption class="shot-caption">{lead.alt}</figcaption>}
+        </figure>
       )
     }
 
@@ -121,20 +136,33 @@ const links = Object.entries(d.links).filter(([, v]) => v) as [string, string][]
     </div>
 
     {
-      d.gallery && (
-        <div class="wrap mt-16 grid gap-4 sm:grid-cols-2">
-          {d.gallery.map((img, i) => (
-            <Image
-              src={img}
-              alt={`${d.title} ${i + 1}`}
-              widths={[480, 800, 1200]}
-              sizes="(min-width: 640px) 45vw, 92vw"
-              class="aspect-square w-full rounded-2xl object-cover"
-            />
+      rest.length > 0 && (
+        <div class:list={["wrap mt-20 grid items-start gap-x-6 gap-y-10", rest.length > 1 && "md:grid-cols-2"]}>
+          {rest.map((g) => (
+            <figure>
+              <a href={g.full} class="shot" data-zoom aria-label={`${t("work.zoom")}: ${g.alt}`}>
+                <Image
+                  src={g.src}
+                  alt={g.alt}
+                  widths={[480, 800, 1200]}
+                  sizes={rest.length > 1 ? "(min-width: 768px) 45vw, 92vw" : "92vw"}
+                  class="shot-img"
+                />
+              </a>
+              <figcaption class="shot-caption">{g.alt}</figcaption>
+            </figure>
           ))}
         </div>
       )
     }
+
+    <dialog class="viewer" aria-label={t("work.zoom")}>
+      <button type="button" class="viewer-close btn btn-ghost" data-close>
+        <Icon name="x" />
+        {t("nav.close")}
+      </button>
+      <img alt="" class="viewer-img" />
+    </dialog>
 
     <nav class="wrap mt-32" aria-label={t("work.next")}>
       <a href={localizedPath(locale, `/work/${projectSlug(next)}`)} class="next group block border-t border-line pt-8">
@@ -148,7 +176,119 @@ const links = Object.entries(d.links).filter(([, v]) => v) as [string, string][]
   </article>
 </BaseLayout>
 
+<script>
+  // Click a shot to see it full size; Esc, the button or a click anywhere closes it.
+  function setupViewer() {
+    const dialog = document.querySelector<HTMLDialogElement>("dialog.viewer");
+    const img = dialog?.querySelector<HTMLImageElement>(".viewer-img");
+    if (!dialog || !img) return;
+    for (const a of document.querySelectorAll<HTMLAnchorElement>("a[data-zoom]")) {
+      a.onclick = (e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+        e.preventDefault();
+        img.src = a.href;
+        img.alt = a.querySelector("img")?.alt ?? "";
+        dialog.showModal();
+      };
+    }
+    dialog.onclick = () => dialog.close();
+  }
+  document.addEventListener("astro:page-load", setupViewer);
+</script>
+
 <style>
+  /* Shots sit on a lifted mat with concentric corners, like prints on a light table. */
+  .shot {
+    display: block;
+    padding: 0.5rem;
+    border-radius: 1.5rem;
+    background: var(--color-backdrop-lift);
+    box-shadow:
+      inset 0 0 0 1px var(--color-line),
+      0 2.5rem 4rem -2rem rgb(20 16 15 / 0.7);
+    cursor: zoom-in;
+    transition:
+      transform 0.6s var(--ease-out-expo),
+      box-shadow 0.6s var(--ease-out-expo);
+  }
+  .shot :global(.shot-img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 1rem;
+  }
+  /* The lead shot never grows taller than the screen; tall ones stay narrow. */
+  .shot-lead {
+    width: fit-content;
+    max-width: 100%;
+  }
+  .shot-lead :global(.shot-img) {
+    width: auto;
+    max-width: 100%;
+    max-height: 78vh;
+  }
+  .shot:hover {
+    transform: translateY(-0.25rem);
+    box-shadow:
+      inset 0 0 0 1px rgb(200 205 211 / 0.35),
+      0 3rem 5rem -2rem rgb(20 16 15 / 0.8);
+  }
+  .shot-caption {
+    margin-top: 0.85rem;
+    padding-inline: 0.5rem;
+    max-width: 60ch;
+    color: var(--color-dust);
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+  .viewer {
+    max-width: none;
+    max-height: none;
+    width: 100vw;
+    height: 100dvh;
+    margin: 0;
+    padding: clamp(1rem, 4vw, 3rem);
+    border: 0;
+    background: transparent;
+    cursor: zoom-out;
+  }
+  .viewer[open] {
+    display: grid;
+    place-items: center;
+    animation: viewer-in 0.45s var(--ease-out-expo);
+  }
+  .viewer::backdrop {
+    background: rgb(28 23 22 / 0.88);
+    backdrop-filter: blur(10px);
+  }
+  .viewer-img {
+    max-width: 100%;
+    max-height: calc(100dvh - 7rem);
+    border-radius: 1rem;
+    box-shadow: 0 0 0 1px var(--color-line);
+  }
+  .viewer-close {
+    position: fixed;
+    top: 1rem;
+    right: 1rem;
+    background: rgb(43 36 34 / 0.8);
+  }
+  @keyframes viewer-in {
+    from {
+      opacity: 0;
+      transform: scale(0.97);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .shot,
+    .viewer[open] {
+      transition: none;
+      animation: none;
+    }
+    .shot:hover {
+      transform: none;
+    }
+  }
   .next-title {
     font-stretch: 100%;
     letter-spacing: -0.03em;
