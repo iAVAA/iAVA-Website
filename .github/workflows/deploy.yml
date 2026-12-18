@@ -27,7 +27,7 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
-  IMAGE: ghcr.io/${{ github.repository_owner }}/iava-website
+  IMAGE: ghcr.io/${{ github.repository_owner }}/iava
 
 jobs:
   gate:

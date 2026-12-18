@@ -1,7 +1,9 @@
-# iAVA, portfolio v2
+# iava portfolio
 
 Personal portfolio of Salvatore Iavarone: projects, resume, a Playground of
 interactive experiments and a home page you can play as a platformer. English and Italian.
+
+Live at <https://iavaa.github.io/iava/>.
 
 Built with [Astro](https://astro.build), [three.js](https://threejs.org),
 [Tailwind CSS](https://tailwindcss.com) and TypeScript.
@@ -81,7 +83,7 @@ pull request into `main`. Nothing is published from a pull request. When a pull 
 merged, the merge commit on `main`:
 
 1. deploys the static files to **GitHub Pages**, and
-2. publishes the nginx image to `ghcr.io/iavaa/iava-website` (tags `latest` and the short commit
+2. publishes the nginx image to `ghcr.io/iavaa/iava` (tags `latest` and the short commit
    SHA) for any container host.
 
 A direct push to `main` that did not come from a merged pull request is built but not deployed.

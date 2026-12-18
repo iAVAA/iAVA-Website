@@ -6,7 +6,7 @@ import { defineConfig } from "astro/config";
 
 // Hosting is not decided yet (GitHub Pages, Vercel, ...).
 // SITE_URL and BASE_PATH let any host build the same code:
-//   GitHub Pages project repo: SITE_URL=https://iavaa.github.io BASE_PATH=/iAVA-Website
+//   GitHub Pages project repo: SITE_URL=https://iavaa.github.io BASE_PATH=/iava
 //   Vercel / custom domain:    SITE_URL=https://your-domain       (no BASE_PATH)
 const site = process.env.SITE_URL ?? "https://iavaa.github.io";
 const base = process.env.BASE_PATH ?? "/";
